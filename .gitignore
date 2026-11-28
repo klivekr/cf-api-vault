@@ -1,4 +1,7 @@
 .env
+.env.*
+!.env.sample
+!.env.sample.ko
 .dev.vars
 node_modules/
 dist/
