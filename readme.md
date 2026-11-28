@@ -7,6 +7,10 @@
 
 ---
 
+![API Vault Preview](./assets/preview.png)
+
+---
+
 ## ✨ 주요 기능
 
 ### 1. Zero-Knowledge 클라이언트 암호화
