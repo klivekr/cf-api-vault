@@ -196,8 +196,8 @@ CREATE INDEX IF NOT EXISTS idx_credentials_expires ON credentials(expires_at);
   - 보안 메모 유형에서는 **체크리스트** (카드·상세 모달에서 클릭 즉시 저장되는 인라인 체크), **링크 목록** (라벨 + URL 바로 열기/복사), **상세 정보 필드** (범용 키-값 쌍), **코드 / 스니펫 블록**을 필요에 따라 추가/제거할 수 있고 메모·스니펫 각각 비밀값 마스킹 토글을 지원한다.
 - **통합 가져오기 탭 (`마크다운`, `브라우저 암호 CSV`, `즐겨찾기 HTML`):**
   - **마크다운(`.md`):** `자동 판별` / `전체 자격증명` / `전체 보안 메모` 파싱 및 미리보기 개별 배지 전환 지원.
-  - **브라우저 암호(`.csv`) (`browserBackup.ts`):** RFC-4180 CSV 파서로 Chrome · Edge · Brave(`name,url,username,password,note`) 및 Firefox(`url,username,password,httpRealm,...`) CSV를 파싱해 `#browser-login` 자격증명으로 일괄 암호화 저장.
-  - **브라우저 즐겨찾기(`bookmarks.html`) (`browserBackup.ts`):** `DOMParser`로 Chrome · Edge · Brave · Firefox · Safari 표준 북마크 HTML을 파싱해 **폴더별 `links[]` 보안 메모(`#bookmark`)** 로 일괄 암호화 저장.
+  - **브라우저 암호(`.csv`) (`browserBackup.ts`):** RFC-4180 CSV 파서로 Chromium 계열(`Chrome · Edge · Brave · 네이버 웨일 · 삼성 인터넷 · Vivaldi · Opera · Arc`: `name,url,username,password,note`) 및 `Firefox`(`url,username,password,httpRealm,...`) CSV를 파싱해 `#browser-login` 자격증명으로 일괄 암호화 저장.
+  - **브라우저 즐겨찾기(`bookmarks.html`) (`browserBackup.ts`):** `DOMParser`로 Chrome · Edge · Brave · 네이버 웨일 · 삼성 인터넷 · Firefox · Safari · Vivaldi · Opera · Arc 표준 북마크 HTML을 파싱해 **폴더별 `links[]` 보안 메모(`#bookmark`)** 로 일괄 암호화 저장.
 
 ### 5.4 원클릭 복사, 마스킹, 파일 저장 & 복제 UX
 - **비밀값 미공개 원클릭 복사:** 필드·스니펫·메모가 `•••`로 마스킹된 상태에서도 눈 아이콘을 누르지 않고 `복사` 버튼만 클릭하면 즉시 원본이 복사되며 1.5초간 `"복사됨"` 피드백을 표시한다.
@@ -207,7 +207,7 @@ CREATE INDEX IF NOT EXISTS idx_credentials_expires ON credentials(expires_at);
 ### 5.5 전용 설정 페이지 (`SettingsView.tsx`)
 사이드바 하단 `설정` 버튼 클릭 시 열리는 3섹션 전용 페이지:
 1. **일반:** **금고 이름 변경** (D1 동기화 + 브라우저 타이틀 반영), **언어 선택** (7개 언어, 영어 기본값), **테마 선택** (Light / Dark).
-2. **데이터 및 백업:** 암호화 JSON 백업 다운로드/복원, 통합 가져오기(`.md`/`.csv`/`.html`), 복호화 Markdown(`.md`) 내보내기, Chrome·Edge·Brave·Firefox 복구용 비밀번호 `.csv` 내보내기(평문 경고 확인 포함), 폴더 구조 보존 `bookmarks.html` 내보내기(Chrome·Edge·Brave·Firefox·Safari 호환).
+2. **데이터 및 백업:** 암호화 JSON 백업 다운로드/복원, 통합 가져오기(`.md`/`.csv`/`.html`), 복호화 Markdown(`.md`) 내보내기, 주요 브라우저(Chrome · Edge · Brave · 네이버 웨일 · 삼성 인터넷 · Firefox · Vivaldi · Opera · Arc) 복구용 비밀번호 `.csv` 내보내기(평문 경고 확인 포함), 폴더 구조 보존 `bookmarks.html` 내보내기(Safari 포함 전 주요 브라우저 호환).
 3. **보안:** **30초 후 클립보드 자동 비우기** 토글, **마스터 패스워드 변경 (전체 재암호화 로테이션)**, 키보드 단축키 안내(`/` 또는 `⌘K`, `Esc`, `N` 새 항목, `M` 보안 메모, `T` 테마 전환).
 
 ---

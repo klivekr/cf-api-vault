@@ -197,8 +197,8 @@ CREATE INDEX IF NOT EXISTS idx_credentials_expires ON credentials(expires_at);
   - Secure notes expose clean toggleable sections for **Checklists** (inline check/uncheck saved persistently from cards and detail modals), **Links** (labeled URLs with open & copy), **Detail fields** (custom key-value pairs), and **Code / Command block** (`memo` / `snippet` with optional secret masking `memoIsSecret` / `snippetIsSecret`).
 - **Unified Import Tab (`Markdown`, `Browser Passwords CSV`, `Browser Bookmarks HTML`):**
   - **`Markdown (.md)`:** Supports `Auto`, `Force Credentials`, and `Force Notes` detection modes plus per-item toggle badges.
-  - **`Passwords (.csv)` (`browserBackup.ts`):** Full RFC-4180 CSV parser supporting Chrome, Edge, Brave (`name,url,username,password,note`), and Firefox (`url,username,password,httpRealm,...`) exports; encrypts entries as `#browser-login` credentials.
-  - **`Bookmarks (.html)` (`browserBackup.ts`):** Native `DOMParser` Netscape Bookmark HTML importer (`Chrome`, `Edge`, `Brave`, `Firefox`, `Safari`) that groups each bookmark folder (`<H3>`) cleanly into an encrypted Secure Note containing `links[]` (`#bookmark`).
+  - **`Passwords (.csv)` (`browserBackup.ts`):** Full RFC-4180 CSV parser supporting Chromium browsers (`Chrome`, `Edge`, `Brave`, `Naver Whale`, `Samsung Internet`, `Vivaldi`, `Opera`, `Arc`: `name,url,username,password,note`) and `Firefox` (`url,username,password,httpRealm,...`) exports; encrypts entries as `#browser-login` credentials.
+  - **`Bookmarks (.html)` (`browserBackup.ts`):** Native `DOMParser` Netscape Bookmark HTML importer (`Chrome`, `Edge`, `Brave`, `Naver Whale`, `Samsung Internet`, `Firefox`, `Safari`, `Vivaldi`, `Opera`, `Arc`) that groups each bookmark folder (`<H3>`) cleanly into an encrypted Secure Note containing `links[]` (`#bookmark`).
 
 ### 5.4 One-Click Copy, Secret Masking & File Exports
 - **Unrevealed Copy:** Clicking `Copy` on masked fields or masked snippets copies the plaintext secret immediately without revealing it on screen (`1.5s` positive check feedback).
@@ -209,7 +209,7 @@ CREATE INDEX IF NOT EXISTS idx_credentials_expires ON credentials(expires_at);
 ### 5.5 Dedicated Full-Page Settings (`SettingsView.tsx`)
 Accessed from the single `Settings` entry in the sidebar footer, organized into 3 clean sections:
 1. **General:** Edit **Vault Title** (D1-synced + live `document.title`), select **Language** (7 languages, English default), select **Theme** (Light / Dark).
-2. **Data & Backup:** Download encrypted JSON backup (`vault-backup-YYYYMMDD.json`), restore encrypted JSON backup, launch unified Import (`.md` / `.csv` / `.html`), export decrypted Markdown (`.md`), export Chrome/Edge/Brave/Firefox password recovery `.csv` (with plaintext confirmation warning), and export folder-preserving `bookmarks.html` (`Chrome`, `Edge`, `Brave`, `Firefox`, `Safari`).
+2. **Data & Backup:** Download encrypted JSON backup (`vault-backup-YYYYMMDD.json`), restore encrypted JSON backup, launch unified Import (`.md` / `.csv` / `.html`), export decrypted Markdown (`.md`), export universal browser password recovery `.csv` (`Chrome`, `Edge`, `Brave`, `Naver Whale`, `Samsung Internet`, `Firefox`, `Vivaldi`, `Opera`, `Arc` with plaintext confirmation warning), and export folder-preserving `bookmarks.html` (including `Safari`).
 3. **Security:** Toggle **30-second clipboard auto-clear**, execute **Master Password Rotation**, and display keyboard shortcuts (`/` or `⌘K`, `Esc`, `N` New item, `M` New note, `T` Toggle theme).
 
 ---

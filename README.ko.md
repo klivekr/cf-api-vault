@@ -227,7 +227,7 @@ SPEC.ko.md를 읽고 지시된 대로 구축 및 배포까지 완료해 줘.
 │   ├── showcase-settings-ko.png     # 전용 설정 + 잠금 화면 쇼케이스
 │   ├── showcase-*-en.png            # 영문 쇼케이스 배너
 │   └── screenshots/{en,ko}/         # 웹페이지·문서 재활용용 개별 원본 스크린샷 (01~09)
-├── extension/                       # 무의존성 하이브리드 MV3 Auto-Fill 확장앱 (Chrome·Edge·Brave·Whale·Firefox)
+├── extension/                       # 무의존성 하이브리드 MV3 Auto-Fill 확장앱 (Chrome·Edge·Brave·웨일·삼성PC·Firefox)
 ├── .env.sample                      # Cloudflare 환경변수 설정 템플릿 (영문)
 ├── .env.sample.ko                   # Cloudflare 환경변수 설정 템플릿 (한국어)
 ├── .gitignore                       # 민감 파일(.env, .dev.vars 등) 및 빌드 산출물 제외 설정

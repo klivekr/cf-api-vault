@@ -227,7 +227,7 @@ Open your live URL (`https://<your-project>.pages.dev` or your custom domain), p
 │   ├── showcase-settings-en.png     # Settings + Lock Screen showcase
 │   ├── showcase-*-ko.png            # Korean showcase banners
 │   └── screenshots/{en,ko}/         # Clean standalone UI screens (01–09) for web/docs reuse
-├── extension/                       # Zero-dependency hybrid MV3 Auto-Fill extension (Chrome/Edge/Brave/Whale/Firefox)
+├── extension/                       # Zero-dependency hybrid MV3 Auto-Fill extension (Chrome/Edge/Brave/Whale/Samsung PC/Firefox)
 ├── .env.sample                      # Cloudflare environment variables template (English)
 ├── .env.sample.ko                   # Cloudflare environment variables template (Korean)
 ├── .gitignore                       # Git ignore rules protecting .env, .dev.vars, and build artifacts
