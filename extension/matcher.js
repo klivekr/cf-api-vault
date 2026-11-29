@@ -56,6 +56,41 @@ export function scoreHostMatch(tabHost, itemUrlOrHost) {
   return 0;
 }
 
+export function isBrowserLoginItem(item) {
+  if (!item || item.entryType === 'note') return false;
+  const tags = Array.isArray(item.tags) ? item.tags.map((t) => String(t).toLowerCase()) : [];
+  if (tags.includes('browser-login')) return true;
+
+  const fields = Array.isArray(item.fields) ? item.fields : [];
+  const hasExplicitUser = fields.some(
+    (f) =>
+      !f.isMultiline &&
+      (f.value || '').trim() &&
+      /^(username|user|email|e-mail|id|account|login|userid|handle)$/i.test((f.label || '').trim())
+  );
+  const hasExplicitPass = fields.some(
+    (f) =>
+      !f.isMultiline &&
+      (f.value || '').trim() &&
+      /^(password|pass|pw|passphrase|pin)$/i.test((f.label || '').trim())
+  );
+  return hasExplicitUser && hasExplicitPass;
+}
+
+export function extractApiSecret(item) {
+  const fields = Array.isArray(item?.fields) ? item.fields : [];
+  const preferred =
+    fields.find(
+      (f) =>
+        !f.isMultiline &&
+        (f.value || '').trim() &&
+        /^(api[\s_-]?key|access[\s_-]?token|token|secret[\s_-]?key|secret)$/i.test((f.label || '').trim())
+    ) ||
+    fields.find((f) => f.isSecret && !f.isMultiline && (f.value || '').trim()) ||
+    fields.find((f) => !f.isMultiline && (f.value || '').trim());
+  return preferred ? { label: preferred.label || 'Key', value: preferred.value.trim() } : null;
+}
+
 export function extractLoginFields(item) {
   const fields = Array.isArray(item?.fields) ? item.fields : [];
   let username = '';
@@ -99,15 +134,20 @@ export function extractLoginFields(item) {
   return { username, password };
 }
 
-export function matchItemsForTab(items, tabUrl) {
+export function matchItemsForTab(items, tabUrl, options = {}) {
+  const { includeApi = false } = options;
   const info = isSecureOriginForAutofill(tabUrl);
   if (!info.host) return [];
 
   const matched = [];
   for (const item of items) {
     if (item.entryType === 'note') continue;
+    const isLogin = isBrowserLoginItem(item);
+    if (!includeApi && !isLogin) continue;
+
     const { username, password } = extractLoginFields(item);
-    if (!username && !password) continue;
+    const apiFallback = !isLogin ? extractApiSecret(item) : null;
+    if (!username && !password && !apiFallback) continue;
 
     let bestScore = scoreHostMatch(info.host, item.service_url || '');
     if (bestScore === 0 && item.service_name && item.service_name.includes('.')) {
@@ -122,7 +162,13 @@ export function matchItemsForTab(items, tabUrl) {
     }
 
     if (bestScore > 0) {
-      matched.push({ item, score: bestScore, username, password });
+      matched.push({
+        item,
+        isLogin,
+        score: bestScore,
+        username,
+        password: password || apiFallback?.value || '',
+      });
     }
   }
 

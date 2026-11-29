@@ -122,7 +122,8 @@ Zero-dependency Manifest V3 companion extension supporting **Google Chrome, Brav
 
 ### Security-First Hybrid Design (Why Your Vault Cannot Be Leaked)
 * **`activeTab` Least-Privilege Default:** By default, **zero scripts are injected** into the websites you browse. Code runs solely on the single active tab when you click **Fill** or press `Ctrl+Shift+L` (`⌘⇧L`).
-* **Optional Inline Form Icon (`optional_host_permissions`):** Want a `🔐` icon inside password fields? Turn it on in extension Settings to grant runtime `https://*/*` access—and revoke it in one click anytime.
+* **Optional Inline Form Icon (`optional_host_permissions`):** Want a clean padlock icon inside HTTPS login fields? Turn it on in extension Settings (excludes your Vault origin & auto-cleans on SPA login transitions) and revoke runtime `https://*/*` access anytime.
+* **Smart Login vs. API Filtering & Keyboard Flow:** Separates **Web Logins** and **API · Keys** into dedicated popup tabs with Settings toggles (`Include API keys in Auto-Fill matching`, `Show API · Keys tab`), toolbar match count badge, `↑↓` + `Enter` selection, and focused single-value API `Insert`.
 * **RAM-Only Trusted Session (`chrome.storage.session`):** Enforces `TRUSTED_CONTEXTS` access level so webpage scripts can never read unlocked cache; clears automatically on 15-minute idle alarm (`chrome.alarms`), Lock click, or browser close.
 * **Anti-Phishing & Top-Frame Lock:** Parses URLs strictly (`evil-github.com` never matches `github.com`), restricts injection strictly to top frames (`frameIds: [0]`), blocks auto-fill on plain `http://` pages (except `localhost`), and transmits only the single clicked login (never the full vault).
 * **Zero Supply-Chain Risk & Strict API CORS:** 100% pure browser ES modules with **0 external npm packages** (`eval` / remote code prohibited). Your Vault API only permits CORS from `chrome-extension://` / `moz-extension://` origins (`403` to arbitrary sites).

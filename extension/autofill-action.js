@@ -4,7 +4,7 @@
  */
 export function fillCredentialsInPage(payload) {
   if (!payload || typeof payload !== 'object') return { ok: false, reason: 'INVALID_PAYLOAD' };
-  const { username, password, expectedOrigin } = payload;
+  const { username, password, singleValue, expectedOrigin } = payload;
 
   // Defense against TOCTOU navigation hijacking
   if (expectedOrigin && window.location.origin !== expectedOrigin) {
@@ -38,6 +38,22 @@ export function fillCredentialsInPage(payload) {
     input.dispatchEvent(new Event('input', { bubbles: true }));
     input.dispatchEvent(new Event('change', { bubbles: true }));
   };
+
+  if (singleValue) {
+    const active = document.activeElement;
+    if (active && active.tagName === 'INPUT' && isVisible(active)) {
+      setNativeValue(active, singleValue);
+      return { ok: true, filledCount: 1 };
+    }
+    const visiblePass = Array.from(document.querySelectorAll('input')).find(
+      (el) => isVisible(el) && el.type === 'password'
+    );
+    if (visiblePass) {
+      setNativeValue(visiblePass, singleValue);
+      return { ok: true, filledCount: 1 };
+    }
+    return { ok: false, reason: 'NO_FOCUSED_INPUT' };
+  }
 
   const allInputs = Array.from(document.querySelectorAll('input')).filter(isVisible);
   const passwordInputs = allInputs.filter(

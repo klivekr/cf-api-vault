@@ -2,10 +2,10 @@
  * Optional inline form helper registered ONLY when the user explicitly opts in
  * via Settings ("Enable inline autofill icon on HTTPS sites").
  *
- * Security invariants:
- * - Never receives unlocked vault items automatically; only queries match metadata on user focus/click.
- * - Uses closed Shadow DOM so page scripts cannot inspect or spoof the control.
- * - Never injects into iframes (allFrames: false at registration time).
+ * Security & cleanup invariants:
+ * - Never injects on the user's own Vault server origin.
+ * - Never receives unlocked vault items; queries match metadata only on click.
+ * - Immediately cleans up orphaned badges on SPA route transitions / logins.
  */
 (() => {
   if (window !== window.top) return;
@@ -14,11 +14,41 @@
   window.__cfVaultInlineLoaded = true;
 
   let activeMenuHost = null;
+  const boundEntries = new Set(); // { passInput, badge }
 
   const removeMenu = () => {
     if (activeMenuHost) {
       activeMenuHost.remove();
       activeMenuHost = null;
+    }
+  };
+
+  const isVisible = (el) => {
+    if (!el || !el.isConnected || el.disabled || el.readOnly) return false;
+    const style = window.getComputedStyle(el);
+    if (
+      style.display === 'none' ||
+      style.visibility === 'hidden' ||
+      parseFloat(style.opacity || '1') === 0
+    ) {
+      return false;
+    }
+    const r = el.getBoundingClientRect();
+    return r.width >= 60 && r.height >= 18;
+  };
+
+  const cleanupAndReposition = () => {
+    for (const entry of Array.from(boundEntries)) {
+      if (!entry.passInput.isConnected || !isVisible(entry.passInput) || entry.passInput.type !== 'password') {
+        entry.badge.remove();
+        delete entry.passInput.dataset.cfVaultBound;
+        boundEntries.delete(entry);
+        continue;
+      }
+      const r = entry.passInput.getBoundingClientRect();
+      entry.badge.style.display = 'block';
+      entry.badge.style.top = `${window.scrollY + r.top + (r.height - 20) / 2}px`;
+      entry.badge.style.left = `${window.scrollX + r.right - 28}px`;
     }
   };
 
@@ -36,12 +66,42 @@
     const inputs = Array.from(root.querySelectorAll('input'));
     const idx = inputs.indexOf(passInput);
     const slice = idx > 0 ? inputs.slice(0, idx) : inputs;
-    return slice.reverse().find((el) => {
-      const t = (el.type || 'text').toLowerCase();
-      if (!['text', 'email', 'tel', ''].includes(t) || el.disabled || el.readOnly) return false;
-      const r = el.getBoundingClientRect();
-      return r.width > 0 && r.height > 0;
-    }) || null;
+    return (
+      slice
+        .reverse()
+        .find((el) => {
+          const t = (el.type || 'text').toLowerCase();
+          if (!['text', 'email', 'tel', ''].includes(t) || el.disabled || el.readOnly) return false;
+          const r = el.getBoundingClientRect();
+          return r.width > 0 && r.height > 0;
+        }) || null
+    );
+  };
+
+  const createMinimalKeySvg = () => {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('width', '13');
+    svg.setAttribute('height', '13');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', '#334155');
+    svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+
+    const rect = document.createElementNS(ns, 'rect');
+    rect.setAttribute('x', '5');
+    rect.setAttribute('y', '11');
+    rect.setAttribute('width', '14');
+    rect.setAttribute('height', '10');
+    rect.setAttribute('rx', '2');
+
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', 'M8 11V7a4 4 0 0 1 8 0v4');
+
+    svg.append(rect, path);
+    return svg;
   };
 
   const openChooser = (targetInput) => {
@@ -61,18 +121,18 @@
         const shadow = host.attachShadow({ mode: 'closed' });
         const style = document.createElement('style');
         style.textContent = `
-          .box { width: 252px; background: #151922; color: #f1f5f9; border: 1px solid rgba(226,232,240,0.16);
-                 border-radius: 10px; box-shadow: 0 12px 32px rgba(0,0,0,0.45); font-family: system-ui, sans-serif;
+          .box { width: 252px; background: #ffffff; color: #0f172a; border: 1px solid rgba(15,23,42,0.14);
+                 border-radius: 10px; box-shadow: 0 12px 30px rgba(15,23,42,0.16); font-family: system-ui, sans-serif;
                  font-size: 12px; overflow: hidden; }
-          .hdr { padding: 8px 10px; border-bottom: 1px solid rgba(226,232,240,0.08); display: flex; justify-content: space-between;
-                 color: #94a3b8; font-size: 11px; font-weight: 600; }
+          .hdr { padding: 8px 10px; border-bottom: 1px solid rgba(15,23,42,0.08); display: flex; justify-content: space-between;
+                 color: #64748b; font-size: 11px; font-weight: 600; background: #f8fafc; }
           .btn { display: block; width: 100%; text-align: left; background: transparent; border: none; color: inherit;
-                 padding: 8px 10px; cursor: pointer; border-bottom: 1px solid rgba(226,232,240,0.06); }
+                 padding: 8px 10px; cursor: pointer; border-bottom: 1px solid rgba(15,23,42,0.06); }
           .btn:last-child { border-bottom: none; }
-          .btn:hover { background: #1c222e; }
-          .title { font-weight: 600; color: #f1f5f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-          .sub { color: #94a3b8; font-size: 11px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-          .msg { padding: 10px; color: #94a3b8; line-height: 1.4; }
+          .btn:hover { background: #f1f5f9; }
+          .title { font-weight: 600; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+          .sub { color: #64748b; font-size: 11px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+          .msg { padding: 10px; color: #64748b; line-height: 1.4; }
         `;
         shadow.appendChild(style);
 
@@ -93,7 +153,7 @@
         if (res.locked) {
           const msg = document.createElement('div');
           msg.className = 'msg';
-          msg.textContent = 'Vault locked. Click extension icon to unlock.';
+          msg.textContent = 'Vault locked. Click toolbar icon to unlock.';
           box.appendChild(msg);
         } else if (!Array.isArray(res.matches) || res.matches.length === 0) {
           const msg = document.createElement('div');
@@ -143,10 +203,13 @@
 
   const attachBadge = (passInput) => {
     if (passInput.dataset.cfVaultBound) return;
-    passInput.dataset.cfVaultBound = '1';
+    if (!isVisible(passInput)) return;
+    // Skip fields that already look like the Vault's own master password form
+    const ph = (passInput.placeholder || '').toLowerCase();
+    const ac = (passInput.autocomplete || '').toLowerCase();
+    if (ac === 'new-password' && ph.includes('8')) return;
 
-    const rect = passInput.getBoundingClientRect();
-    if (rect.width < 60 || rect.height < 18) return;
+    passInput.dataset.cfVaultBound = '1';
 
     const badge = document.createElement('div');
     badge.style.position = 'absolute';
@@ -155,9 +218,9 @@
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.title = 'cf-vault Auto-Fill';
-    btn.textContent = '🔐';
     btn.style.cssText =
-      'width:22px;height:22px;border-radius:5px;border:1px solid rgba(56,189,248,0.4);background:#151922;color:#38bdf8;font-size:12px;line-height:20px;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;';
+      'width:22px;height:20px;border-radius:5px;border:1px solid rgba(15,23,42,0.16);background:rgba(255,255,255,0.92);padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 2px rgba(15,23,42,0.08);';
+    btn.appendChild(createMinimalKeySvg());
     btn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -165,37 +228,50 @@
     });
     shadow.appendChild(btn);
 
-    const positionBadge = () => {
-      if (!document.contains(passInput)) {
-        badge.remove();
-        return;
-      }
-      const r = passInput.getBoundingClientRect();
-      if (r.width === 0 || r.height === 0) {
-        badge.style.display = 'none';
-        return;
-      }
-      badge.style.display = 'block';
-      badge.style.top = `${window.scrollY + r.top + (r.height - 22) / 2}px`;
-      badge.style.left = `${window.scrollX + r.right - 28}px`;
-    };
-
     document.documentElement.appendChild(badge);
-    positionBadge();
-    window.addEventListener('resize', positionBadge, { passive: true });
-    window.addEventListener('scroll', positionBadge, { passive: true });
+    boundEntries.add({ passInput, badge });
+    cleanupAndReposition();
   };
 
   const scan = () => {
+    cleanupAndReposition();
     document.querySelectorAll('input[type="password"]').forEach(attachBadge);
   };
 
-  scan();
-  const observer = new MutationObserver(() => scan());
-  observer.observe(document.documentElement, { childList: true, subtree: true });
-  document.addEventListener('click', (e) => {
-    if (activeMenuHost && !activeMenuHost.contains(e.target)) {
+  // Skip running inline detection on the user's own self-hosted Vault app origin
+  chrome.runtime.sendMessage({ type: 'CHECK_IS_VAULT_ORIGIN', origin: window.location.origin }, (res) => {
+    if (chrome.runtime.lastError || res?.isVaultOrigin) return;
+
+    scan();
+    const observer = new MutationObserver(() => {
       removeMenu();
-    }
+      scan();
+    });
+    observer.observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['style', 'class', 'hidden', 'type'],
+    });
+
+    window.addEventListener('resize', cleanupAndReposition, { passive: true });
+    window.addEventListener('scroll', cleanupAndReposition, { passive: true });
+    window.addEventListener('popstate', () => {
+      removeMenu();
+      scan();
+    });
+    window.addEventListener('hashchange', () => {
+      removeMenu();
+      scan();
+    });
+    window.setInterval(() => {
+      if (boundEntries.size > 0) cleanupAndReposition();
+    }, 600);
+
+    document.addEventListener('click', (e) => {
+      if (activeMenuHost && !activeMenuHost.contains(e.target)) {
+        removeMenu();
+      }
+    });
   });
 })();

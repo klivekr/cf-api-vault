@@ -85,15 +85,18 @@ body {
 .pill-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
   height: 28px;
-  padding: 0 8px;
+  padding: 0 9px;
   border-radius: 7px;
   border: 1px solid var(--hairline);
   background: var(--raised);
   color: var(--secondary);
   font-size: 11px;
   font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
 }
 
@@ -254,6 +257,8 @@ body {
   color: var(--btn-text);
   font-size: 11px;
   font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
 }
 
@@ -265,6 +270,8 @@ body {
   background: var(--raised);
   color: var(--secondary);
   font-size: 11px;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
 }
 
@@ -275,13 +282,46 @@ body {
 
 .setting-row {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 10px;
+  gap: 12px;
+  padding: 10px 12px;
   border-radius: 10px;
   border: 1px solid var(--hairline);
   background: var(--card);
+}
+
+.tabs-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--card);
+  border: 1px solid var(--hairline);
+  border-radius: 9px;
+  padding: 3px;
+}
+
+.tab-btn {
+  flex: 1;
+  height: 26px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tab-btn.active {
+  background: var(--btn-bg);
+  color: var(--btn-text);
+}
+
+.item-row.selected {
+  border-color: var(--accent);
+  background: var(--raised);
 }
 
 .toast {
