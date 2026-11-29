@@ -32,7 +32,29 @@ export function isSecureOriginForAutofill(rawTabUrl) {
 }
 
 function normalizeHost(host) {
-  return host.toLowerCase().replace(/^www\./, '');
+  return String(host || '').toLowerCase().replace(/^www\./, '');
+}
+
+export function extractIgnoredHost(rawUrlOrHost) {
+  const parsed = parseSafeHttpUrl(rawUrlOrHost);
+  if (!parsed) return '';
+  return normalizeHost(parsed.hostname);
+}
+
+export function extractTotpField(item) {
+  const fields = Array.isArray(item?.fields) ? item.fields : [];
+  for (const f of fields) {
+    const val = (f.value || '').trim();
+    if (!val || f.isMultiline) continue;
+    const label = (f.label || '').trim();
+    if (
+      /^otpauth:\/\/totp\//i.test(val) ||
+      /^(totp|otp|2fa|mfa|authenticator|otp[\s_-]?secret|2fa[\s_-]?secret)$/i.test(label)
+    ) {
+      return { label: label || 'TOTP', value: val };
+    }
+  }
+  return null;
 }
 
 /**

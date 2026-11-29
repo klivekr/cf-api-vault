@@ -4,7 +4,7 @@
  */
 export function fillCredentialsInPage(payload) {
   if (!payload || typeof payload !== 'object') return { ok: false, reason: 'INVALID_PAYLOAD' };
-  const { username, password, singleValue, expectedOrigin } = payload;
+  const { username, password, singleValue, preferOtp, expectedOrigin } = payload;
 
   // Defense against TOCTOU navigation hijacking
   if (expectedOrigin && window.location.origin !== expectedOrigin) {
@@ -44,6 +44,17 @@ export function fillCredentialsInPage(payload) {
     if (active && active.tagName === 'INPUT' && isVisible(active)) {
       setNativeValue(active, singleValue);
       return { ok: true, filledCount: 1 };
+    }
+    if (preferOtp) {
+      const otpInput = Array.from(document.querySelectorAll('input')).find((el) => {
+        if (!isVisible(el)) return false;
+        const hint = `${el.autocomplete || ''} ${el.name || ''} ${el.id || ''} ${el.placeholder || ''} ${el.inputMode || ''}`.toLowerCase();
+        return /one-time-code|otp|totp|2fa|mfa|token|passcode/.test(hint);
+      });
+      if (otpInput) {
+        setNativeValue(otpInput, singleValue);
+        return { ok: true, filledCount: 1 };
+      }
     }
     const visiblePass = Array.from(document.querySelectorAll('input')).find(
       (el) => isVisible(el) && el.type === 'password'

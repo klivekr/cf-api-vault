@@ -76,14 +76,46 @@ export async function deriveVaultKeys(password, saltBase64) {
     },
     hkdfKey,
     { name: 'AES-GCM', length: 256 },
-    false,
-    ['decrypt']
+    true,
+    ['encrypt', 'decrypt']
   );
 
   return {
     authKey: toBase64(new Uint8Array(authBits)),
     encryptionKey,
   };
+}
+
+export async function exportEncryptionKeyJwk(key) {
+  return crypto.subtle.exportKey('jwk', key);
+}
+
+export async function importEncryptionKeyJwk(jwk) {
+  return crypto.subtle.importKey(
+    'jwk',
+    jwk,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt', 'decrypt']
+  );
+}
+
+export async function encryptText(key, plaintext) {
+  const iv = new Uint8Array(12);
+  crypto.getRandomValues(iv);
+  const encryptedBuffer = await crypto.subtle.encrypt(
+    { name: 'AES-GCM', iv },
+    key,
+    encoder.encode(plaintext)
+  );
+  return {
+    cipher: toBase64(new Uint8Array(encryptedBuffer)),
+    iv: toBase64(iv),
+  };
+}
+
+export async function encryptPayload(key, payload) {
+  return encryptText(key, JSON.stringify(payload));
 }
 
 export async function decryptText(key, cipherBase64, ivBase64) {

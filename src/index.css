@@ -1,0 +1,112 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --v-sidebar: #eef1f5;
+  --v-bg: #f6f8fb;
+  --v-card: #ffffff;
+  --v-raised: #f1f4f9;
+  --v-raised-hover: #e5eaf1;
+  --v-code: #f1f4f9;
+  --v-hairline: rgba(15, 23, 42, 0.09);
+  --v-hairline-strong: rgba(15, 23, 42, 0.18);
+  --v-text: #0f172a;
+  --v-secondary: #475569;
+  --v-muted: #64748b;
+  --v-accent-rgb: 2 132 199;
+  --v-positive-rgb: 22 163 74;
+  --v-negative-rgb: 220 38 38;
+  --v-btn-primary-bg: #0f172a;
+  --v-btn-primary-hover: #1e293b;
+  --v-btn-primary-text: #f8fafc;
+  --v-shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --v-shadow-float: 0 14px 36px rgba(15, 23, 42, 0.1);
+  --v-highlight-top: none;
+  --v-scroll-track: #f6f8fb;
+  --v-scroll-thumb: #cbd5e1;
+  --v-scroll-thumb-hover: #94a3b8;
+  --v-dot: rgba(15, 23, 42, 0.08);
+}
+
+html.dark {
+  color-scheme: dark;
+  --v-sidebar: #0b0d11;
+  --v-bg: #0f1218;
+  --v-card: #151922;
+  --v-raised: #1c222e;
+  --v-raised-hover: #252c3b;
+  --v-code: #0b0d12;
+  --v-hairline: rgba(226, 232, 240, 0.08);
+  --v-hairline-strong: rgba(226, 232, 240, 0.16);
+  --v-text: #f1f5f9;
+  --v-secondary: #94a3b8;
+  --v-muted: #64748b;
+  --v-accent-rgb: 56 189 248;
+  --v-positive-rgb: 52 211 153;
+  --v-negative-rgb: 248 113 113;
+  --v-btn-primary-bg: #f1f5f9;
+  --v-btn-primary-hover: #ffffff;
+  --v-btn-primary-text: #0f1218;
+  --v-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --v-shadow-float: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --v-highlight-top: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --v-scroll-track: #0f1218;
+  --v-scroll-thumb: #272f3d;
+  --v-scroll-thumb-hover: #3b4659;
+  --v-dot: rgba(148, 163, 184, 0.09);
+}
+
+@layer base {
+  html {
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  body {
+    background-color: var(--v-bg);
+    color: var(--v-text);
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--v-scroll-track);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--v-scroll-thumb);
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--v-scroll-thumb-hover);
+  }
+}
+
+.vault-dot-grid {
+  background-image: radial-gradient(var(--v-dot) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+@keyframes vaultEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-vault-enter {
+  animation: vaultEnter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

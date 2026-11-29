@@ -26,6 +26,9 @@
     "storage",
     "alarms"
   ],
+  "optional_permissions": [
+    "bookmarks"
+  ],
   "optional_host_permissions": [
     "https://*/*",
     "http://localhost/*",
@@ -34,8 +37,8 @@
   "commands": {
     "_execute_action": {
       "suggested_key": {
-        "default": "Ctrl+Shift+Y",
-        "mac": "Command+Shift+Y"
+        "default": "Alt+Shift+V",
+        "mac": "Alt+Shift+V"
       },
       "description": "Open cf-vault popup"
     },
