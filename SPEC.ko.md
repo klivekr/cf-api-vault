@@ -1,7 +1,7 @@
-# 작업지시서: Cloudflare Pages + D1 기반 개인용 통합 보안 금고 (API Key Vault)
+# 작업지시서: Cloudflare Pages + D1 기반 개인용 통합 보안 금고 (API Key & Secure Notes Vault)
 
 ## 0. AI 에이전트 자율 실행 규칙 (최우선 준수)
-당신은 이 `작업지시서.md`를 읽고 **사용자에게 중간 확인이나 질문을 하지 않고** 프로젝트 초기화, 코드 작성, 디자인 시스템 적용, 보안 설정, DB 생성, 빌드, 프로덕션 배포 및 검증까지 자율적으로 완료해야 합니다.
+당신은 이 `SPEC.ko.md`를 읽고 **사용자에게 중간 확인이나 질문을 하지 않고** 프로젝트 초기화, 코드 작성, 디자인 시스템 적용, 다국어(i18n)·보안 설정, DB 생성, 빌드, 프로덕션 배포 및 검증까지 자율적으로 완료해야 합니다.
 
 1. **환경변수 로드 (`.env`):**
    - 작업 시작 시 루트의 `.env` 파일을 로드한다 (`set -a && source <(tr -d '\r' < .env) && set +a`).
@@ -11,20 +11,20 @@
      - `D1_DATABASE_NAME`: `"my-api-vault-db"`
      - `CUSTOM_DOMAIN`: `""` (빈 값이면 커스텀 도메인 연결 단계를 건너뛰고 기본 `*.pages.dev` URL만 사용)
 2. **보안 및 Git 초기화:**
-   - 프로젝트 루트에 `.gitignore`를 가장 먼저 생성하여 `.env`, `.env.*` (`!.env.sample` 예외), `.dev.vars`, `.dev.vars.*`, `node_modules/`, `dist/`, `.wrangler/`가 절대 노출되거나 커밋되지 않도록 차단한다.
+   - 프로젝트 루트에 `.gitignore`를 가장 먼저 생성하여 `.env`, `.env.*` (`!.env.sample`, `!.env.sample.ko` 예외), `.dev.vars`, `.dev.vars.*`, `node_modules/`, `dist/`, `.wrangler/`가 절대 노출되거나 커밋되지 않도록 차단한다.
    - 공개 템플릿용 `.env.sample`에는 Cloudflare Account ID 확인 방법 및 API Token 필수 권한(`Account: D1 Edit`, `Account: Cloudflare Pages Edit`, `Account: Account Settings Read`, 커스텀 도메인 사용 시 `Zone: Zone Read`, `Zone: DNS Edit`)을 안내한다.
 3. **완전 자동 배포 및 검증:**
-   - `wrangler` CLI를 통해 D1 데이터베이스 생성, 원격(`--remote`) 테이블 생성, 프론트엔드 빌드(`npm run build`), Pages 프로젝트 생성 및 1차 배포, `JWT_SECRET` 시크릿 등록 및 재배포까지 순서대로 실행한다.
+   - `wrangler` CLI를 통해 D1 데이터베이스 생성, 원격(`--remote`) 및 로컬(`--local`) 테이블 생성, 프론트엔드 빌드(`npm run build`), Pages 프로젝트 생성 및 1차 배포, `JWT_SECRET` 시크릿 등록 및 재배포까지 순서대로 실행한다.
    - 배포 완료 후 `curl`로 실제 운영 URL의 `/api/vault/status` 엔드포인트를 호출하여 `200 OK` 및 JSON 응답을 검증한 뒤, 최종 접속 URL과 구성 결과를 요약 보고한다.
 
 ---
 
 ## 1. 프로젝트 개요
-- **목표:** 서비스(사이트)별 다중 계정 API 키, OAuth 자격증명, S3/R2 엔드포인트는 물론 **서버용 SSH 키, SSL 인증서(`.pem`, `.crt`), 접속·실행 스니펫(비밀값 포함 가능)**까지 **클라이언트 측에서 암호화(Zero-Knowledge)**하여 Cloudflare D1에 저장하고, 실시간 검색과 원클릭 복사·파일 다운로드로 즉시 꺼내 쓸 수 있는 개인용 통합 금고 웹앱을 구축한다.
+- **목표:** 서비스(사이트)별 다중 계정 API 키, OAuth 자격증명, S3/R2 엔드포인트, **서버용 SSH 키, SSL 인증서(`.pem`, `.crt`), 접속·실행 스니펫(비밀값 포함 가능)**뿐만 아니라 **보안 메모, 체크리스트, 북마크 링크, 커스텀 키-값 블록**까지 **클라이언트 측에서 암호화(Zero-Knowledge)**하여 Cloudflare D1에 저장하고, `0ms` 실시간 검색과 원클릭 복사·파일 다운로드로 즉시 꺼내 쓸 수 있는 개인용 통합 보안 금고 웹앱을 구축한다.
 
 ---
 
-## 2. 기술 스택 및 디자인 시스템 (Unslop + Graphite Light/Dark 듀얼 테마)
+## 2. 기술 스택, 듀얼 테마, 다국어 & 디자인 시스템 (Unslop + Taste)
 
 ### 2.1 기술 스택
 - **Frontend:** Vite + React + TypeScript + Tailwind CSS + Lucide Icons
@@ -34,63 +34,68 @@
 
 ### 2.2 Light / Dark 듀얼 테마 전환
 - **테마 토글 위치:**
-  1. **잠금/초기 설정 화면 (`LockScreen`):** 헤더 우측 상태 표시 옆에 `Sun / Moon` 전환 버튼을 배치해 잠금 해제 전에도 테마를 바꿀 수 있게 한다.
-  2. **메인 워크스페이스 (`SearchBar`):** 상단 검색바 우측(뷰 모드 토글 옆)에 `Sun / Moon` 전환 버튼을 상시 노출한다.
+  1. **잠금/초기 설정 화면 (`LockScreen`):** 헤더 우측 언어 선택기 옆에 `Sun / Moon` 전환 버튼을 배치해 잠금 해제 전에도 테마를 바꿀 수 있게 한다.
+  2. **메인 워크스페이스 (`SearchBar`) 및 설정 (`SettingsView`):** 상단 검색바 우측 및 설정 → 일반 탭에 테마 전환 버튼을 제공한다.
 - **상태 유지 및 FOUC 방지:**
-  - 사용자가 선택한 테마를 `localStorage('vault-theme')`에 저장하며, 저장된 값이 없을 때는 기본값 `'dark'`(또는 OS 설정 선택)로 동작한다.
-  - `index.html` `<head>` 내부에 짧은 인라인 스크립트를 배치해 첫 페인트 전에 `<html>`에 `dark` 또는 `light` 클래스를 즉시 적용하여 화면 깜빡임을 방지한다.
+  - 사용자가 선택한 테마를 `localStorage('vault-theme')`에 저장하며, 미설정 시 기본값 `'dark'`로 동작한다.
+  - `index.html` `<head>` 내부에 인라인 스크립트를 배치해 첫 페인트 전에 `<html>`에 `dark` 또는 `light` 클래스를 즉시 적용해 깜빡임을 방지한다.
 - **구현 방식 (`CSS Variables + Tailwind`):**
-  - `tailwind.config.js`에 `darkMode: 'class'`와 CSS 변수 기반 `vault.*` 색상 토큰을 등록하고, `src/index.css`의 `:root`(Light) 및 `html.dark`(Dark)에서 변수를 전환해 모든 컴포넌트가 중복 `dark:` 클래스 없이 일관되게 전환되도록 구현한다.
+  - `tailwind.config.js`에 `darkMode: 'class'`와 CSS 변수 기반 `vault.*` 색상 토큰을 등록하고, `src/index.css`의 `:root`(Light) 및 `html.dark`(Dark)에서 변수를 전환한다.
 
-### 2.3 Unslop 정밀 UI 디자인 가이드라인 (필수 준수)
-[unslop](https://github.com/heydamir/unslop) (by Damir Sokolovsky) 원칙을 따라 전형적인 AI 생성 UI의 흔적("AI Slop")을 배제하고, 절제된 하드웨어 보안 콘솔 감각의 고밀도 개발자 도구로 디자인한다.
+### 2.3 7개 언어 다국어(i18n) 지원
+- **지원 언어 순서 (영어 기본값):**
+  1. `en` — English (**기본값**)
+  2. `ko` — 한국어
+  3. `es` — Español
+  4. `de` — Deutsch
+  5. `fr` — Français
+  6. `ja` — 日本語
+  7. `zh-CN` — 简体中文
+- **동작 방식:**
+  - 선택 언어를 `localStorage('vault-lang')`에 저장하고 `<html lang>` 속성을 동기화한다.
+  - `LockScreen` 헤더(잠금 해제·초기화 전에도 선택 가능) 및 `SettingsView` → `일반` 탭에서 언어를 전환할 수 있다.
+  - 백엔드 HTTP API 응답은 영문 메시지 + 안정적인 `error_code`를 반환해 프론트엔드에서 사용자 언어에 맞게 번역 표시할 수 있게 한다.
 
+### 2.4 Unslop 정밀 UI + Taste-Refined 디자인 가이드라인 (필수 준수)
+[unslop](https://github.com/heydamir/unslop) 원칙과 고밀도 개발자 콘솔 감각을 결합하여 절제되고 세련된 UI로 구현한다:
 1. **금지 패턴 (Anti-Patterns):**
-   - 휴(hue) 간 그라디언트(`bg-gradient-to-r from-indigo-500 to-purple-600`, `from-sky-500 to-indigo-500` 등), 그라디언트 텍스트, 컬러 글로우/그림자(`shadow-sky-*`, `shadow-indigo-*`), 방사형 배경 워시(`radial-gradient`), `backdrop-blur` 글래스 카드 **절대 사용 금지**.
-   - 장식용 `Sparkles` 아이콘, `animate-pulse` / `animate-ping` 루프 모션, `transition-all` catch-all, 대문자 자간 확장 라벨(`uppercase tracking-wider`), 12px 미만 초소형 라벨, 느낌표(`!`)·단문 마침표·장황한 `"..."` 플레이스홀더 금지.
-2. **Graphite 듀얼 컬러 팔레트 (CSS 변수 `--v-*` 기반 1px 헤어라인 계층):**
-   - **Dark 테마 (`html.dark`):**
-     - 사이드바/코드블록: `#0f0f10` / 앱 배경: `#141415` / 카드·모달: `#19191b` / 활성 행·입력: `#232325`
-     - 보더: `1px solid rgba(237, 237, 237, 0.08)` (호버 `0.14`)
-     - 텍스트: 기본 `#ededed`, 보조 `#a1a1a6`, 비활성·아이콘 `#85858b`
-     - 프라이머리 버튼: `#ededed` 배경 + `#141415` 텍스트 / 단일 액센트: `#38bdf8` / 의미색: 성공 `#4cc38a`, 경고·만료 `#e5484d`
-     - 깊이감: 그림자 대신 표면 단계와 헤어라인 + 미세 상단 하이라이트(`inset 0 1px 0 rgba(255,255,255,0.08)`) 사용.
-   - **Light 테마 (`:root`):**
-     - 사이드바/상승면/코드블록: `#f4f4f5` / 앱 배경: `#fafafa` / 카드·모달: `#ffffff`
-     - 보더: `1px solid rgba(23, 23, 23, 0.08)` (호버 `0.16`)
-     - 텍스트: 기본 `#171717`, 보조 `#525252`, 비활성·아이콘 `#737373`
-     - 프라이머리 버튼: `#171717` 배경 + `#fafafa` 텍스트 / 단일 액센트: `#0284c7` (4.5:1 이상 대비) / 의미색: 성공 `#16a34a`, 경고·만료 `#dc2626`
-     - 깊이감: 카드 `0 1px 2px rgba(0,0,0,0.05)`, 모달·토스트 `0 8px 24px rgba(0,0,0,0.06)`.
-3. **간격, 중첩 반경, 타이포그래피 & 아이콘:**
-   - **4px 그리드:** 모든 패딩·간격·고정 높이(`h-7`, `h-8`, `h-9`, `h-10`, `h-14`, `h-16`)를 4px 배수로 정렬. 사이드바 내비게이션 행은 `32px`(`h-8`)로 통일.
-   - **중첩 반경(Nested Radius):** 패널·모달 `16px`(`rounded-2xl`) → 카드 `12px`(`rounded-xl`) → 컨트롤·필드 `8px`(`rounded-lg`) → 내부 코드블록·태그·키캡 `4px`(`rounded`).
-   - **타이포그래피:** 본문 `IBM Plex Sans` + `Pretendard` (제목 굵기 `400`~`500` 중심, `font-bold` 지양), 키·토큰·URL·스니펫·단축키 키캡(`/`, `⌘K`)·카운터는 `JetBrains Mono` + `tabular-nums` 적용.
-   - **아이콘:** Lucide 아이콘 단일 세트, 크기 `16px`(`h-4 w-4`), 스트로크 `1.5`, 고정폭 박스 정렬, 텍스트 역할 색상(`--v-muted`/`--v-secondary`)으로 통일.
-   - **모션:** 단일 이징 커브 `cubic-bezier(0.22, 1, 0.36, 1)`, 속성 명시 트랜지션(`transition-colors duration-150`, `active:scale-[0.98]`), 8px 진입 애니메이션만 허용.
-   - **브라우저 타이틀 & 파비콘:** `APP_TITLE` 및 무광 그래파이트+모노크롬 자물쇠 SVG 파비콘 적용.
+   - 휴(hue) 간 그라디언트(`bg-gradient-to-r from-indigo-500 to-purple-600` 등), 그라디언트 텍스트, 컬러 글로우/그림자(`shadow-sky-*`, `shadow-indigo-*`), 방사형 배경 워시(`radial-gradient`), `backdrop-blur` 글래스 카드 **절대 사용 금지**.
+   - 장식용 `Sparkles` 아이콘, `animate-pulse` / `animate-ping` 루프 모션, `transition-all` catch-all, 대문자 자간 확장 라벨(`uppercase tracking-wider`), 12px 미만 초소형 라벨, 느낌표(`!`)·장황한 `"..."` 플레이스홀더 금지.
+2. **Graphite 듀얼 컬러 팔레트 (`--v-*` CSS 변수 기반 1px 헤어라인 계층):**
+   - **Dark (`html.dark`):** 사이드바/코드 `#0f0f10`, 앱 배경 `#141415`, 카드·모달 `#19191b`, 활성/입력 `#232325`, 보더 `rgba(237, 237, 237, 0.08)`(호버 `0.14`), 텍스트 `#ededed`/`#a1a1a6`/`#85858b`, 프라이머리 `#ededed`+`#141415`, 단일 액센트 `#38bdf8`, 의미색 `#4cc38a`/`#e5484d`.
+   - **Light (`:root`):** 사이드바/코드 `#f4f4f5`, 앱 배경 `#fafafa`, 카드·모달 `#ffffff`, 활성/입력 `#f4f4f5`, 보더 `rgba(23, 23, 23, 0.08)`(호버 `0.16`), 텍스트 `#171717`/`#525252`/`#737373`, 프라이머리 `#171717`+`#fafafa`, 단일 액센트 `#0284c7`(4.5:1 이상 대비), 의미색 `#16a34a`/`#dc2626`.
+3. **간격, 중첩 반경, 타이포그래피 & 모바일 반응형:**
+   - **4px 그리드 & 중첩 반경:** 패널·모달 `16px`(`rounded-2xl`) → 카드 `12px`(`rounded-xl`) → 컨트롤·필드 `8px`(`rounded-lg`) → 코드블록·태그·키캡 `4px`(`rounded`).
+   - **타이포그래피:** 본문 `IBM Plex Sans` + `Pretendard` (`400`~`500` 중심), 키·토큰·URL·스니펫·생성/수정 일시·단축키(`/`, `⌘K`)·카운터는 `JetBrains Mono` + `tabular-nums`.
+   - **모바일 최적화:** `< lg` 드로어 사이드바, 좁은 화면 2줄 컴팩트 상단바, `< sm` 전체화면 시트 모달, 데스크톱 테이블(`hidden md:block`) 대비 모바일 카드 리스트(`md:hidden`) 제공.
 
 ---
 
 ## 3. 보안 및 인증 아키텍처 (Zero-Knowledge 하이브리드 구조)
 1. **마스터 패스워드 기반 2중 키 파생:**
-   - 사용자가 마스터 패스워드를 입력하면 브라우저에서 `PBKDF2 (SHA-256, 100,000 iterations, random 16-byte salt)`로 `MasterKey`를 파생한다.
-   - `HKDF`로 `MasterKey`를 두 개의 독립된 키로 분리한다:
-     - **`AuthKey` (인증용):** 서버(`/api/vault/setup`, `/api/vault/unlock`)로 전송하여 DB의 해시와 대조 후 `HttpOnly; Secure; SameSite=Strict` JWT 세션 쿠키를 발급받는다. (로컬 HTTP 개발 환경에서는 `Secure` 속성을 요청 프로토콜에 따라 조건부 적용)
-     - **`EncryptionKey` (암·복호화용):** `extractable: false` 속성의 `CryptoKey`로 브라우저 메모리(React State/Context)에만 유지하며 **절대 서버로 전송하지 않는다.**
-   - TypeScript strict 환경에서 Web Crypto `BufferSource` 타입 오류를 방지하기 위해 Base64 디코딩 유틸(`fromBase64`)은 `Uint8Array<ArrayBuffer>`(`new ArrayBuffer(...)`)를 반환하도록 작성한다.
+   - 브라우저에서 `PBKDF2 (SHA-256, 100,000 iterations, random 16-byte salt)`로 `MasterKey` 파생 후 `HKDF`로 두 키를 분리:
+     - **`AuthKey` (인증용):** `/api/vault/setup`, `/api/vault/unlock`, `/api/vault/rotate`로 전송해 DB 해시와 상수 시간 검증 후 `HttpOnly; SameSite=Strict` JWT 세션 쿠키 발급 (HTTPS 요청 시 `Secure` 적용).
+     - **`EncryptionKey` (암·복호화용):** `extractable: false` 속성의 `CryptoKey`로 React 메모리에만 유지하며 **절대 서버로 전송하지 않는다.**
+   - TypeScript strict 모드 호환을 위해 `fromBase64` 유틸은 `Uint8Array<ArrayBuffer>`(`new ArrayBuffer(...)`)를 반환한다.
 2. **잠금 해제 시 메모리 복호화 캐싱:**
-   - 로그인(잠금 해제) 직후 전체 자격증명 목록을 불러와 브라우저 메모리에서 일괄 복호화해 둔다. 이를 통해 **서버 왕복 없이 0ms 지연시간으로 모든 필드·인증서·메모·스니펫에 대한 실시간 검색**이 가능하도록 구현한다.
-3. **자동 잠금 (Auto-Lock):**
-   - 15분간 사용자 활동이 없거나 브라우저 새로고침 시 메모리의 `EncryptionKey`와 복호화 캐시를 즉시 폐기하고 잠금 해제 화면으로 전환한다. 사이드바 상단에 남은 자동 잠금 카운트다운(`tabular-nums`)과 라이브 상태 점을 표시한다.
+   - 잠금 해제 직후 전체 항목을 1회 조회·복호화하여 메모리에 캐시함으로써 **서버 왕복 없이 `0ms` 지연시간으로 실시간 검색·정렬·필터링**을 지원한다.
+3. **자동 잠금 & 일체형 잠금 버튼:**
+   - 15분간 활동이 없거나 새로고침 시 `EncryptionKey`와 복호화 캐시를 즉시 파기한다.
+   - 남은 자동 잠금 카운트다운(`MM:SS`, `tabular-nums`)과 라이브 상태 점을 **사이드바 상단 잠금 버튼 내부(`[● 14:59 🔒]`)에 통합 배치**해 공간 효율성과 시인성을 높인다.
+4. **클립보드 30초 자동 비우기 (선택 설정):**
+   - `SettingsView` → `보안` 탭에서 활성화(`localStorage('vault-autoclear-clipboard')`)하면, 비밀값 복사 후 30초 경과 시 현재 클립보드 값이 해당 복사값과 일치할 경우 자동으로 지운다.
+5. **마스터 패스워드 변경 / 키 로테이션 (`POST /api/vault/rotate`):**
+   - 설정 페이지에서 현재 마스터 패스워드를 검증한 뒤, 새 salt·`AuthKey`·`EncryptionKey`를 생성하고 브라우저에서 카나리아와 **전체 항목을 재암호화**하여 `db.batch()`로 원자적 교체 및 JWT 쿠키를 재발급한다.
 
 ---
 
 ## 4. D1 데이터베이스 스키마 (`schema.sql`)
 
 ```sql
--- 금고 마스터 인증 및 검증 카나리아 설정 (단일 사용자 1행)
+-- 금고 설정, 동기화 금고 이름 및 검증 카나리아 (단일 사용자 1행)
 CREATE TABLE IF NOT EXISTS vault_config (
   id INTEGER PRIMARY KEY CHECK (id = 1),
+  vault_title TEXT NOT NULL DEFAULT 'API Vault',
   salt TEXT NOT NULL,
   auth_key_hash TEXT NOT NULL,
   canary_cipher TEXT NOT NULL,
@@ -99,17 +104,17 @@ CREATE TABLE IF NOT EXISTS vault_config (
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
--- API 자격증명 및 서버 키/인증서 통합 테이블
+-- API 자격증명 및 보안 메모 통합 테이블
 CREATE TABLE IF NOT EXISTS credentials (
   id TEXT PRIMARY KEY,
-  service_name TEXT NOT NULL,            -- 예: Cloudflare, Google Cloud, OpenAI, AWS, Production Server
-  service_url TEXT,                      -- 예: https://dash.cloudflare.com (선택, 바로가기 링크용)
-  category TEXT NOT NULL DEFAULT 'Etc',  -- 예: AI, Cloud, Server/SSH, Trading, Automation, Etc
-  account_label TEXT NOT NULL DEFAULT 'default', -- 예: main@example.com, ubuntu@10.0.0.1, Prod Account
-  title TEXT NOT NULL,                   -- 예: R2 Storage Key, Main SSH Key, Nginx SSL Cert
-  encrypted_payload TEXT NOT NULL,       -- AES-256-GCM 암호문
-  iv TEXT NOT NULL,                      -- 12-byte GCM IV (Base64)
-  expires_at TEXT,                       -- YYYY-MM-DD (SSL 인증서 및 만료일 있는 키 관리용, NULL 가능)
+  service_name TEXT NOT NULL,                  -- 통합 그룹명 (서비스, 서버, 메모 폴더)
+  service_url TEXT,                            -- 선택 콘솔/참고 URL
+  category TEXT NOT NULL DEFAULT 'Credential', -- D1 하위 호환용 ('Credential' | 'Note')
+  account_label TEXT NOT NULL DEFAULT 'default', -- 레거시 서브 라벨 ('default'는 UI에서 숨김)
+  title TEXT NOT NULL,                         -- 항목 제목
+  encrypted_payload TEXT NOT NULL,             -- AES-256-GCM 암호문
+  iv TEXT NOT NULL,                            -- 12-byte GCM IV (Base64)
+  expires_at TEXT,                             -- YYYY-MM-DD (선택 만료일)
   is_favorite INTEGER NOT NULL DEFAULT 0,
   sort_order INTEGER NOT NULL DEFAULT 0,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -125,68 +130,81 @@ CREATE INDEX IF NOT EXISTS idx_credentials_expires ON credentials(expires_at);
 ### `encrypted_payload` 복호화 후 JSON 규격
 ```json
 {
+  "entryType": "credential",
+  "tags": ["production", "r2"],
   "fields": [
     { "id": "f1", "label": "API Key", "value": "sk-...", "isSecret": true, "isMultiline": false },
     { "id": "f2", "label": "Private Key (id_ed25519)", "value": "-----BEGIN OPENSSH PRIVATE KEY-----\n...\n-----END OPENSSH PRIVATE KEY-----", "isSecret": true, "isMultiline": true }
   ],
   "snippet": "curl -H \"Authorization: Bearer sk-...\" https://api.example.com/v1/models",
   "snippetIsSecret": true,
-  "memo": "운영 API 호출용 스니펫"
+  "memo": "운영 메모 또는 코드 블록 본문",
+  "memoIsSecret": false,
+  "checklists": [
+    { "id": "c1", "text": "분기별 키 로테이션 점검", "done": false }
+  ],
+  "links": [
+    { "id": "l1", "label": "공식 문서", "url": "https://developers.cloudflare.com" }
+  ]
 }
 ```
-> 하위 호환성: 기존 데이터에 `snippetIsSecret` 속성이 없는 경우 보안을 위해 기본값 `true`(마스킹)로 처리한다.
+> 하위 호환성: `entryType`이 없으면 `'credential'`, `tags`/`checklists`/`links`가 없으면 `[]`, `snippet`이 존재하고 `snippetIsSecret`이 없으면 `true`, `memoIsSecret`이 없으면 `false`로 처리한다.
 
 ---
 
 ## 5. 핵심 기능 및 UI/UX 요구사항
 
-### 5.1 API(사이트) / 서버별 모아보기 + 다중 계정 · 다중 키 계층 뷰
+### 5.1 통합 내비게이션, 커스텀 금고 이름 & 홈 그룹 디렉토리
 - **좌측 사이드바 (`264px`):**
-  - 브랜딩 헤더: `APP_TITLE` 로고, 자동 잠금 카운트다운(`15:00`), 즉시 잠금 버튼
-  - 스마트 필터: `전체 항목` / `즐겨찾기` / `만료 임박 (D-30)` (SSL 인증서 및 기간제 토큰 만료 추적)
-  - **서비스·서버별 자동 그룹 목록:** 등록된 `service_name`별 총 항목 개수(`tabular-nums`) 표시. 클릭 시 해당 서비스/서버의 모든 계정과 키만 필터링.
-  - **카테고리 필터:** `AI`, `Cloud`, `Server/SSH`, `Trading`, `Automation`, `Etc`
-- **메인 화면 뷰 모드 전환 (토글 제공):**
-  1. **서비스별 그룹 뷰 (기본값):** `service_name` 섹션 헤더(서비스명, 콘솔 바로가기 링크, **`이 서비스에 키 추가`** 버튼) 아래에 **`account_label`별 서브 그룹**으로 묶어서 해당 계정의 모든 API 키·인증서 카드를 나열한다.
-  2. **전체 컴팩트 리스트 뷰:** 모든 항목을 밀도 높게 훑어보는 테이블 뷰 (헤더/호버/키보드 포커스 상태 명확히 구분).
+  - **클릭 가능한 브랜딩 헤더:** `[ShieldCheck 아이콘 + vaultTitle]`을 나란히 큼직하게 배치하고, 클릭 시 필터를 초기화하고 **홈 화면**으로 이동한다.
+  - **금고 이름 커스터마이징:** 초기값은 `APP_TITLE`이며, **설정 → 일반**에서 언제든 변경 가능 (`PUT /api/vault/settings`로 D1 `vault_config.vault_title` 영구 저장 및 브라우저 탭 제목 즉시 동기화).
+  - **일체형 자동 잠금 버튼:** 헤더 하단에 `[● 14:59 🔒]` 버튼을 배치해 상태 점·남은 시간·즉시 잠금을 한 번에 제공한다.
+  - **뷰 필터:** `홈` (기본), `전체 항목`, `자격증명`, `보안 메모`, `즐겨찾기`, `만료 임박 (D-30)`.
+  - **그룹(`service_name`):** 서비스, 서버, 메모 폴더를 통합 관리하는 동적 그룹 목록과 항목 개수(`tabular-nums`) 표시.
+  - **태그(`tags[]`):** 고정 6개 카테고리 대신 자유 태그를 사용하며, 등록된 태그가 1개 이상일 때만 사이드바에 조건부 노출한다.
+  - **사이드바 하단:** 백업/임포트 버튼들을 분산 배치하지 않고 **단일 `설정` 버튼**만 배치해 전용 설정 페이지(`SettingsView`)로 통합한다.
+- **홈 화면 (`HomeOverview.tsx` — 잠금 해제 직후 기본 뷰):**
+  - 전체 항목을 한꺼번에 길게 나열해 생기는 스크롤 피로를 없애기 위해 다음 구성을 기본 제공한다:
+    1. **클릭 가능한 5종 요약 카드** (`전체 항목`, `자격증명`, `보안 메모`, `즐겨찾기`, `만료 임박`).
+    2. **그룹 디렉토리 그리드:** 각 그룹 카드에 모노그램, 그룹명, 자격증명/메모 개수, 최근 수정 시각, 콘솔 링크, **`+` 빠른 추가 버튼**을 표시하고 클릭 시 해당 그룹 화면으로 진입한다.
+    3. **고정 즐겨찾기 그리드:** 즐겨찾기 항목을 상단에서 즉시 조회·복사한다.
 
-### 5.2 원클릭 스마트 Copy, 스니펫 비밀값 마스킹 & 파일 다운로드 UX
-- **개별 필드 원클릭 복사:**
-  - 모든 필드 우측에 `[눈(보기/숨기기)]` 버튼(비밀값일 때)과 `[복사]` 버튼을 상시 노출한다.
-  - 비밀값(`isSecret: true`)이 마스킹된 상태에서도 **눈 아이콘을 누르지 않고 `복사` 버튼만 클릭하면 클립보드에 원본 값이 즉시 복사**된다.
-  - 클릭 시 1.5초 동안 긍정 의미색 체크(`Check`) 아이콘과 `"복사됨"` 피드백 표시.
-- **접속 · 실행 스니펫 비밀값 마스킹:**
-  - `curl` 헤더 토큰이나 `sshpass` 등 스니펫 안에도 API 키·패스워드가 포함되는 경우가 많으므로, `snippetIsSecret !== false`일 때 카드 화면에서 스니펫 본문을 `•••` 형태로 마스킹한다.
-  - 우측 `[눈(보기/숨기기)]` 버튼으로 원본을 확인할 수 있으며, **마스킹 상태에서도 스니펫 `[복사]` 버튼 및 카드 하단 `[스니펫]` 퀵 버튼은 원본 스니펫을 즉시 복사**한다.
-- **멀티라인(SSH 키 / SSL 인증서) 전용 UX:**
-  - `isMultiline: true` 필드는 줄바꿈(`\n`)과 공백을 100% 보존하는 `<textarea>`로 입력받으며, 카드에서는 접힌 미리보기(첫 2줄 + 총 줄 수 표시)와 펼치기 토글을 제공한다.
-  - 멀티라인 필드 우측에는 `복사` 버튼 외에 **[저장(`.pem` / `.key` / `.crt` / `.pub` 자동 확장자)]** 버튼을 추가해 바로 키 파일로 내려받을 수 있게 한다.
-- **카드 단위 퀵 액션 버튼:**
-  - **`.env`:** 한 줄 필드들을 `UPPER_SNAKE_CASE="value"` 형태로 일괄 복사.
-  - **`Bearer`:** `API Key` 또는 `Token` 필드가 있을 경우 `Bearer <값>` 형태로 즉시 복사.
-  - **`JSON`:** `{ "label": "value" }` 형태로 즉시 복사.
-  - **`스니펫`:** `curl` 또는 `ssh` 접속 명령어 원클릭 복사.
+### 5.2 그룹 뷰, 고정 헤더 컴팩트 리스트 뷰, 상세 모달 & 정렬
+- **상단 워크스페이스 툴바 (`SearchBar.tsx`):**
+  - `0ms` 다중 키워드 실시간 검색 (`/` 또는 `⌘K`, `Esc` / `X` 초기화).
+  - **정렬 선택기** (`기본순`, `최근 수정순`, `최근 생성순`, `이름순`, `만료 임박순`, `localStorage` 유지).
+  - **테마 토글**, **뷰 모드 전환** (`그룹` / `리스트`), 단일 기본 **`[새 항목]`** CTA 버튼.
+- **데스크톱 컴팩트 테이블 (`App.tsx`):**
+  - **스크롤 고정 헤더(`<thead>` sticky):** `max-h-[calc(100vh-152px)] overflow-auto` 컨테이너 내에서 목록을 내려도 상단 제목줄이 항상 고정된다.
+  - **생성·수정 날짜/시간 한 줄 표기:** `생성`과 `수정` 모두 `YYYY-MM-DD HH:mm` 전체 형식을 `whitespace-nowrap tabular-nums`로 잘림 없이 출력한다.
+  - **다중 키 원클릭 복사 (`+N` 팝오버):** 복사할 필드가 2개 이상인 항목은 주 복사 버튼 옆에 `+N` 버튼을 표시하여 클릭 시 모든 필드·`.env`·`Bearer`를 바로 복사할 수 있는 팝오버를 띄운다.
+  - **행 클릭 → `ItemDetailModal`:** 리스트 행을 클릭하면 전체 필드, 마스킹 토글, 인라인 체크리스트, 링크, 메모, 스니펫, 생성/수정 일시 및 `복사`/`복제`/`수정` 버튼이 포함된 상세 모달을 연다.
+  - **모바일 카드 리스트 (`md:hidden`):** 좁은 화면에서는 테이블 대신 터치 친화적 카드 리스트로 자동 전환된다.
+- **빠른 메모 입력 바:** `보안 메모` 뷰 상단에 1줄 빠른 메모 추가 바를 배치한다.
 
-### 5.3 초고속 실시간 다중 검색 (`/` 또는 `Cmd/Ctrl + K`)
-- **상단 고정 실시간 검색바:** 타이핑하는 즉시(0ms 지연) 메모리 복호화 캐시를 기준으로 실시간 필터링. `X` 버튼 또는 `Esc` 키로 즉시 초기화.
-- **전방위 다중 키워드 AND 검색:** 서비스명, 계정명, 키 제목, 필드 라벨, **복호화된 실제 값/URL**, 스니펫, 메모 전체에서 공백으로 구분된 모든 키워드를 포함하는 항목만 필터링하고 일치 텍스트를 하이라이트 표시(단, 마스킹된 필드·스니펫은 원본 보기 전까지 화면 노출 금지).
+### 5.3 통합 생성·수정·가져오기 모달 (`CredentialModal.tsx` — 프리셋 제거)
+- **단일 `[새 항목]` 모달 탭 구성:**
+  - 생성 시: **`자격증명`** | **`보안 메모`** | **`마크다운 가져오기`** 3개 탭.
+  - 수정 시: **`자격증명`** | **`보안 메모`** 2개 탭 (항목 유형 상호 전환 가능).
+- **고정 필드 프리셋 제거:** 잘 쓰지 않는 하드코딩 프리셋 7종을 제거하고, 기존 항목 카드·행의 **`항목 복제(CopyPlus)`** 버튼으로 기존 구조·그룹을 복제해 재사용한다.
+- **필드 순서 변경 & 시크릿 생성기:**
+  - 모든 동적 필드에 **드래그 앤 드롭(`GripVertical`)** 및 **`↑` / `↓` 순서 이동 버튼**을 제공한다.
+  - 단문 입력란에 **보안 문자열 생성기** (`20자 기호 포함`, `16자 영숫자`, `32바이트 hex`, `UUID v4`)를 내장한다.
+- **보안 메모 특화 모듈 블록:**
+  - 보안 메모 유형에서는 **체크리스트** (카드·상세 모달에서 클릭 즉시 저장되는 인라인 체크), **링크 목록** (라벨 + URL 바로 열기/복사), **상세 정보 필드** (범용 키-값 쌍), **코드 / 스니펫 블록**을 필요에 따라 추가/제거할 수 있고 메모·스니펫 각각 비밀값 마스킹 토글을 지원한다.
+- **통합 마크다운 가져오기 탭:**
+  - 붙여넣은 `.md` 문서를 `자동 판별(Auto)` / `전체 자격증명` / `전체 보안 메모` 모드로 파싱하며, 미리보기 목록에서 **항목별 자격증명/메모 유형 배지를 개별 전환**한 뒤 일괄 암호화 저장한다.
 
-### 5.4 가변 필드 편집 및 프리셋
-- **항목 추가/수정 모달:**
-  - `+ 필드 추가` 버튼으로 `라벨(Key)`, `값(Value)`, `비밀값 마스킹`, `멀티라인(줄바꿈 보존)` 옵션을 자유롭게 조합 가능.
-  - **`접속 · 실행 스니펫` 영역에도 `[비밀값]` 토글 버튼을 제공**해 스니펫 마스킹 여부를 항목별로 제어 가능(신규 항목 기본값 `true`).
-  - **원클릭 필드 프리셋:**
-    1. `[단일 API Key]` → `API Key`
-    2. `[OAuth (ID + Secret)]` → `Client ID`, `Client Secret`
-    3. `[Base URL + API Key]` → `Base URL`, `API Key`
-    4. `[Cloudflare R2 / S3]` → `Token Value`, `Access Key ID`, `Secret Access Key`, `S3 Endpoint`
-    5. `[Header Auth]` → `Header Name`, `Header Value`
-    6. `[SSH 키페어]` → `Private Key (멀티라인/비밀)`, `Public Key (멀티라인)`, `Passphrase (비밀)`
-    7. `[SSL 인증서]` → `Certificate / Fullchain (멀티라인)`, `Private Key (멀티라인/비밀)`
+### 5.4 원클릭 복사, 마스킹, 파일 저장 & 복제 UX
+- **비밀값 미공개 원클릭 복사:** 필드·스니펫·메모가 `•••`로 마스킹된 상태에서도 눈 아이콘을 누르지 않고 `복사` 버튼만 클릭하면 즉시 원본이 복사되며 1.5초간 `"복사됨"` 피드백을 표시한다.
+- **멀티라인 & 마크다운 내보내기:** SSH/SSL 멀티라인 필드는 `.pem`/`.key`/`.crt`/`.pub` 확장자로 즉시 다운로드하고, 개별 메모 및 전체 백업은 표준 **마크다운(`.md`) 내보내기**를 지원한다.
+- **카드 퀵 액션:** `.env`, `Bearer`, `JSON`, `스니펫`, 즐겨찾기, **`복제(CopyPlus)`**, 수정, 삭제.
 
-### 5.5 기존 마크다운(`.md`) 일괄 임포트 파서 & 백업
-- **[마크다운 일괄 가져오기] 모달:** 기존 `.md` 텍스트를 붙여넣으면 `## 서비스명`, `### 계정명`, `#### 하위제목 / - 항목명` + 코드블록을 자동 파싱해 미리보기 후 일괄 암호화 저장. 스니펫 블록 내 토큰·키·인증 헤더(`Bearer`, `Authorization`, `sk-` 등) 패턴을 감지해 `snippetIsSecret`을 자동 설정한다.
-- **백업/복원:** 암호화 JSON 백업(`api-vault-backup-YYYYMMDD.json`) 다운로드/복원 및 잠금 해제 상태 Obsidian 보관용 Markdown(`.md`) 내보내기.
+### 5.5 전용 설정 페이지 (`SettingsView.tsx`)
+사이드바 하단 `설정` 버튼 클릭 시 열리는 3탭 전용 페이지:
+1. **일반:** **금고 이름 변경** (D1 동기화 + 브라우저 타이틀 반영), **언어 선택** (7개 언어, 영어 기본값), **테마 선택** (Light / Dark).
+2. **데이터 및 백업:** 암호화 JSON 백업 다운로드/복원, 복호화 Markdown(`.md`) 내보내기, 마크다운 일괄 가져오기 실행.
+3. **보안:** **30초 후 클립보드 자동 비우기** 토글, **마스터 패스워드 변경 (전체 재암호화 로테이션)**, 키보드 단축키 안내.
 
 ---
 
@@ -195,45 +213,51 @@ CREATE INDEX IF NOT EXISTS idx_credentials_expires ON credentials(expires_at);
 ```text
 ├── .env                        # 사용자 환경변수 (Git 제외)
 ├── .env.sample                 # 공개용 환경변수 템플릿 (Cloudflare API 권한 안내 포함)
-├── .gitignore                  # .env, .env.*, !.env.sample, .dev.vars, node_modules, dist, .wrangler
+├── .gitignore                  # .env, .env.*, !.env.sample, !.env.sample.ko, .dev.vars, .dev.vars.*, node_modules, dist, .wrangler
 ├── wrangler.toml               # D1 바인딩 (DB) 및 Pages 설정
-├── schema.sql                  # D1 초기화 SQL
+├── schema.sql                  # D1 초기화 SQL (vault_config.vault_title + credentials)
 ├── package.json
 ├── functions/
 │   └── api/
 │       └── [[route]].ts        # Hono 기반 백엔드 API
 └── src/
-    ├── types.ts                # 공통 TypeScript 인터페이스 및 카테고리 정의
+    ├── types.ts                # EntryType, CredentialField, ChecklistItem, NoteLink, CredentialPayload
     ├── lib/
-    │   ├── crypto.ts           # PBKDF2, HKDF, AES-256-GCM 암·복호화 유틸
-    │   ├── mdParser.ts         # 기존 .md 문서 자동 파싱기 (스니펫 비밀값 감지 포함)
+    │   ├── crypto.ts           # PBKDF2, HKDF, AES-256-GCM, fromBase64 -> Uint8Array<ArrayBuffer>
+    │   ├── i18n.ts             # 7개 언어 번역 사전 (en, ko, es, de, fr, ja, zh-CN)
+    │   ├── mdParser.ts         # .md 파서 (자격증명/메모 자동 판별 및 스니펫 비밀값 감지 포함)
     │   └── formatter.ts        # .env / Bearer / JSON / Markdown / 키 파일 다운로드 유틸
     ├── context/
-    │   ├── VaultContext.tsx    # 메모리 EncryptionKey, 전체 복호화 캐시, 자동 잠금 타이머
-    │   └── ThemeContext.tsx    # Graphite Light / Dark 테마 상태 및 localStorage 연동
+    │   ├── I18nContext.tsx     # 다국어 상태, localStorage('vault-lang'), <html lang> 동기화
+    │   ├── ThemeContext.tsx    # Graphite Light / Dark 테마 상태 및 localStorage('vault-theme') 연동
+    │   └── VaultContext.tsx    # 메모리 EncryptionKey, 복호화 캐시, 15분 자동 잠금, 클립보드 자동비우기, 키 로테이션
     ├── components/
     │   ├── HighlightText.tsx   # 다중 키워드 검색 하이라이트
-    │   ├── LockScreen.tsx      # 초기 설정 및 잠금 해제 화면 (테마 토글 포함)
-    │   ├── Sidebar.tsx         # 서비스/서버별 목록, 카테고리, 만료일 필터, 백업/임포트
-    │   ├── SearchBar.tsx       # 상단 고정 실시간 다중 검색바 + 테마 토글 + 뷰 전환
-    │   ├── ServiceGroup.tsx    # 서비스/서버 → 계정 → 키 카드 계층형 그룹 컨테이너
-    │   ├── CredentialCard.tsx  # 비밀값/멀티라인/스니펫 마스킹, Copy/파일 저장, 퀵 복사 카드
-    │   ├── CredentialModal.tsx # 동적 필드 + 스니펫 비밀값 토글 + 프리셋 추가/수정 모달
-    │   └── MdImportModal.tsx   # 마크다운 일괄 임포트 모달
-    └── App.tsx
+    │   ├── LockScreen.tsx      # 초기 설정·잠금 해제 화면 (언어 선택기·테마 토글 포함)
+    │   ├── Sidebar.tsx         # 클릭 가능한 [ShieldCheck + vaultTitle], [● MM:SS 🔒] 버튼, 뷰/그룹/태그, 설정 버튼
+    │   ├── SearchBar.tsx       # 상단 고정 다중 검색바, 정렬, 테마 토글, 뷰 전환, [새 항목] CTA
+    │   ├── HomeOverview.tsx    # 홈 대시보드 (요약 통계 + 그룹 디렉토리 + 즐겨찾기)
+    │   ├── ServiceGroup.tsx    # 그룹 컨테이너 (URL 링크, 추가 버튼, 카드 목록)
+    │   ├── CredentialCard.tsx  # 마스킹, 인라인 체크리스트, 링크, 복제, 복사/저장 카드
+    │   ├── CredentialModal.tsx # 3탭 통합 모달 (자격증명 | 보안 메모 | 마크다운 가져오기), 드래그 정렬, 생성기
+    │   ├── ItemDetailModal.tsx # 리스트 행 클릭 시 열리는 전체 상세 보기 모달
+    │   └── SettingsView.tsx    # 3탭 설정 페이지 (일반 | 데이터 및 백업 | 보안)
+    └── App.tsx                 # 메인 레이아웃, 고정 헤더 테이블, 모바일 카드, 빠른 메모 바, 설정 라우팅
 ```
 
 ### API 엔드포인트 (`functions/api/[[route]].ts`)
-- `GET /api/vault/status` — 금고 초기화 여부(`initialized: boolean`), `salt`, `canary_cipher`, `canary_iv` 반환
-- `POST /api/vault/setup` — 최초 마스터 패스워드 설정 (`vault_config` 1행 삽입 + JWT 쿠키 발급)
+- `GET /api/vault/status` — `initialized`, `vault_title`, `salt`, `canary_cipher`, `canary_iv` 반환
+- `POST /api/vault/setup` — 최초 마스터 패스워드 및 `vault_title` 설정 + JWT 쿠키 발급
 - `POST /api/vault/unlock` — `auth_key_hash` 상수 시간 검증 후 JWT 세션 쿠키 발급
 - `POST /api/vault/lock` — 세션 쿠키 만료 처리
-- *(이하 모든 `/api/credentials*` 라우트는 JWT 쿠키 검증 미들웨어 필수)*
-- `GET /api/credentials` — 전체 자격증명 목록 조회 (암호문 상태 그대로 반환)
-- `POST /api/credentials` — 새 자격증명 생성
-- `POST /api/credentials/bulk` — MD 임포트 및 백업 복원용 다건 일괄 저장 (`db.batch` 청크 + `ON CONFLICT(id) DO UPDATE`)
-- `PUT /api/credentials/:id` — 자격증명 수정 (즐겨찾기 토글 등 부분 업데이트 지원)
-- `DELETE /api/credentials/:id` — 자격증명 삭제
+- *(이하 라우트는 JWT 쿠키 검증 미들웨어 필수)*
+- `PUT /api/vault/settings` — `vault_config.vault_title` 수정 (`1~60`자)
+- `POST /api/vault/rotate` — 현재 `AuthKey` 검증 및 항목 수 일치(`COUNT_MISMATCH`) 검증 후 `db.batch()`로 `vault_config` 및 전체 `credentials` 원자적 재암호화 + 새 JWT 쿠키 발급
+- `GET /api/credentials` — 전체 항목 조회 (암호문 상태 그대로 반환)
+- `POST /api/credentials` — 새 항목 생성
+- `POST /api/credentials/bulk` — MD 일괄 가져오기 및 JSON 백업 복원용 다건 저장 (`db.batch` 청크 + `ON CONFLICT(id) DO UPDATE`)
+- `PUT /api/credentials/:id` — 항목 수정 (즐겨찾기·체크리스트 부분 업데이트 포함)
+- `DELETE /api/credentials/:id` — 항목 삭제
 
 ---
 
@@ -242,32 +266,21 @@ CREATE INDEX IF NOT EXISTS idx_credentials_expires ON credentials(expires_at);
 1. **환경 설정 및 `.gitignore` / `.env.sample` 생성:**
    - `.env` 파일을 로드하고 기본값(`APP_TITLE`, `PAGES_PROJECT_NAME`, `D1_DATABASE_NAME`, `CUSTOM_DOMAIN`)을 설정한다 (`set -a && source <(tr -d '\r' < .env) && set +a`).
    - `.gitignore` 및 `.env.sample`을 생성한다.
-   - `npm install` 시 `wrangler` v4와 `@cloudflare/workers-types` 간 peer dependency 충돌이 나지 않도록 호환 버전(`^5` 등)을 사용한다.
+   - `npm install` 시 `wrangler` (`^4.16.0`)와 `@cloudflare/workers-types` (`^5.x`) 간 호환 버전을 사용해 peer dependency 충돌을 방지한다.
    - `npx wrangler whoami`를 실행하여 Cloudflare 인증 및 계정 ID를 확인한다.
 2. **D1 데이터베이스 생성 및 스키마 적용:**
    - `npx wrangler d1 create "${D1_DATABASE_NAME}"`를 실행하고 출력된 `database_id`를 `wrangler.toml`의 `[[d1_databases]]` (`binding = "DB"`)에 기입한다. *(이미 동일 이름의 D1이 존재하면 `npx wrangler d1 list`에서 ID를 조회해 재사용)*
-   - `npx wrangler d1 execute "${D1_DATABASE_NAME}" --remote --file=./schema.sql --yes`를 실행하여 프로덕션 D1 테이블을 생성한다.
-   - 로컬 개발 환경용으로도 `npx wrangler d1 execute "${D1_DATABASE_NAME}" --local --file=./schema.sql --yes`를 실행한다.
+   - `npx wrangler d1 execute "${D1_DATABASE_NAME}" --remote --file=./schema.sql --yes` 및 `--local` 스키마를 적용한다. *(기존 DB에 `vault_title` 컬럼이 없다면 `ALTER TABLE vault_config ADD COLUMN vault_title TEXT NOT NULL DEFAULT 'API Vault'` 마이그레이션 실행)*
 3. **애플리케이션 구현 및 빌드 검증:**
-   - Unslop 가이드라인, Light/Dark 듀얼 테마, 스니펫 비밀값 마스킹을 모두 반영해 프론트엔드 및 Hono Pages Functions 코드를 작성한다.
+   - Unslop/Taste 가이드라인, Light/Dark 듀얼 테마, 7개 언어 i18n(영어 기본), 통합 자격증명·보안 메모 UX, 설정 페이지를 반영해 프론트엔드 및 Hono Pages Functions 코드를 작성한다.
    - `npm run build` (`tsc --noEmit && vite build`)를 실행하여 TypeScript 및 번들링 오류가 0건인지 검증한다.
 4. **Cloudflare Pages 프로젝트 생성, 1차 배포, `JWT_SECRET` 등록 및 재배포:**
    - `npx wrangler pages project create "${PAGES_PROJECT_NAME}" --production-branch=main` 실행 (이미 존재하면 무시하고 진행).
    - **1차 배포 실행:** `npx wrangler pages deploy dist --project-name="${PAGES_PROJECT_NAME}"` *(최초 배포 완료 전에는 시크릿 등록 시 프로젝트 미존재 오류가 발생할 수 있으므로 1차 배포 후 시크릿을 등록한다).*
-   - 랜덤 32바이트 hex 문자열을 생성해 `openssl rand -hex 32 | tr -d '\n' | npx wrangler pages secret put JWT_SECRET --project-name="${PAGES_PROJECT_NAME}"`로 등록한다.
-   - **시크릿 반영 재배포:** `npx wrangler pages deploy dist --project-name="${PAGES_PROJECT_NAME}"`를 실행하여 `JWT_SECRET`이 바인딩된 운영 배포 URL(`https://${PAGES_PROJECT_NAME}.pages.dev`)을 확정한다.
+   - `openssl rand -hex 32 | tr -d '\n' | npx wrangler pages secret put JWT_SECRET --project-name="${PAGES_PROJECT_NAME}"`로 시크릿을 등록한다.
+   - **시크릿 반영 재배포:** `npx wrangler pages deploy dist --project-name="${PAGES_PROJECT_NAME}"`를 실행하여 운영 배포 URL(`https://${PAGES_PROJECT_NAME}.pages.dev`)을 확정한다.
 5. **커스텀 도메인 조건부 연결 (`CUSTOM_DOMAIN` 설정 시에만 실행):**
-   - `CUSTOM_DOMAIN` 값이 비어 있지 않은 경우에만 아래 순서로 커스텀 도메인을 연결한다:
-     1. 토큰에 Zone/DNS 권한이 있다면 해당 루트 도메인 Zone에서 `${CUSTOM_DOMAIN}` → `${PAGES_PROJECT_NAME}.pages.dev` 프록시 `CNAME` 레코드를 확인/생성한다.
-     2. Pages 커스텀 도메인 연결 API를 호출한다:
-        ```bash
-        if [ -n "${CUSTOM_DOMAIN}" ]; then
-          curl -sS -X POST "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects/${PAGES_PROJECT_NAME}/domains" \
-            -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
-            -H "Content-Type: application/json" \
-            --data "{\"name\":\"${CUSTOM_DOMAIN}\"}"
-        fi
-        ```
-     3. `CUSTOM_DOMAIN`이 비어 있거나 토큰에 DNS 권한이 없어 자동 바인딩이 거절된 경우 오류로 중단하지 않고, 기본 `*.pages.dev` URL과 대시보드 수동 연결 방법을 최종 리포트에 안내한다.
+   - `CUSTOM_DOMAIN`이 비어 있지 않고 토큰에 Zone/DNS 권한이 있다면 `${CUSTOM_DOMAIN}` → `${PAGES_PROJECT_NAME}.pages.dev` 프록시 `CNAME` 레코드를 확인/생성한 뒤 Pages 커스텀 도메인 API(`POST /accounts/{id}/pages/projects/{name}/domains`)를 호출한다.
+   - 비어 있거나 DNS 권한이 없으면 오류로 중단하지 않고 기본 `*.pages.dev` URL과 수동 연결 방법을 안내한다.
 6. **최종 동작 검증:**
-   - 배포된 URL(`https://${PAGES_PROJECT_NAME}.pages.dev/api/vault/status` 및 설정 시 `https://${CUSTOM_DOMAIN}/api/vault/status`)에 `curl` 요청을 보내 D1 연결과 `200 OK` JSON 응답(`{"initialized":false}` 등)을 검증한 뒤 최종 리포트를 출력한다.
+   - `curl -sS -i "https://${PAGES_PROJECT_NAME}.pages.dev/api/vault/status"`(및 설정 시 `${CUSTOM_DOMAIN}`)를 호출해 D1 연결과 `200 OK` JSON 응답을 검증한 뒤 최종 리포트를 출력한다.

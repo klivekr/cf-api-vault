@@ -1,9 +1,9 @@
-# 🔐 Personal API Key Vault
+# 🔐 Personal API Key & Secure Notes Vault
 
 **English** | [한국어 (Korean)](./README.ko.md)
 
 A Zero-Knowledge personal security vault built on **Cloudflare Pages + D1**.  
-Encrypt and manage multi-account API keys, OAuth credentials, S3/R2 endpoints, server SSH keys, SSL certificates (`.pem`, `.crt`), and connection snippets directly in your browser—with instant search and one-click copy.
+Encrypt and manage **both developer credentials** (multi-account API keys, OAuth secrets, S3/R2 endpoints, SSH keys, SSL certificates `.pem`/`.crt`, masked connection snippets) **and personal secure notes** (encrypted memos, interactive checklists, links, custom key-value fields) directly in your browser—with instant `0ms` search, group home dashboard, and one-click copy.
 
 > 🤖 **AI Agent Autonomous Build Support:** Designed as a zero-code blueprint. Simply provide `SPEC.md` and `.env` to an AI coding agent (`agy`, Claude Code, Cursor, etc.), and it will generate the full codebase, provision D1, configure secrets, and deploy to Cloudflare Pages automatically.
 
@@ -17,23 +17,23 @@ Encrypt and manage multi-account API keys, OAuth credentials, S3/R2 endpoints, s
 
 ### 1. Zero-Knowledge Client-Side Encryption
 * **Dual-Key Derivation:** Uses the browser-native Web Crypto API (`PBKDF2-SHA256` + `HKDF`) to derive two separate keys from your Master Password: an **`AuthKey`** (for server authentication) and a non-extractable **`EncryptionKey`** (for local encryption/decryption).
-* **Zero Plaintext Storage:** All API keys, secrets, certificates, snippets, and notes are encrypted in the browser using `AES-256-GCM` before being stored in Cloudflare D1. Your `EncryptionKey` stays strictly in browser memory and is never sent to the server.
-* **Auto-Lock:** Automatically wipes the in-memory encryption key and decrypted cache after 15 minutes of inactivity or upon page refresh.
+* **Zero Plaintext Storage:** All credentials, secret fields, certificates, snippets, memos, checklists, and links are encrypted in the browser with `AES-256-GCM` before being saved to Cloudflare D1.
+* **Auto-Lock, Clipboard Auto-Clear & Key Rotation:** Integrated sidebar lock timer (`[● 14:59 🔒]`) with 15-minute auto-lock, optional 30-second clipboard auto-clear, and Master Password rotation with atomic client-side re-encryption.
 
-### 2. Hierarchical Organization & 0ms Live Search
-* **Service / Server Grouping:** Group multiple accounts and multiple credential sets cleanly under each service or server (e.g., `Cloudflare`, `AWS`, `OpenAI`, `Production Server`).
-* **0ms Real-Time Multi-Keyword Search (`/` or `Cmd/Ctrl + K`):** Searches across service names, account labels, field labels, decrypted values/URLs, snippets, and memos instantly in memory with keyword highlighting.
-* **Expiration Tracking:** Tracks expiration dates for SSL certificates and time-limited tokens, highlighting items expiring within 30 days (`D-30`).
+### 2. Unified Credentials, Secure Notes & Home Groups Directory
+* **Home Overview Dashboard:** Avoids scrolling fatigue on large vaults with clickable summary stats, a **Groups Directory grid** (item counts, latest update timestamp, quick `+` add), and **Pinned Favorites**.
+* **Credentials & Secure Notes Side-by-Side:** Store API credentials alongside modular Secure Notes featuring interactive **checklists**, labeled **links**, **custom detail fields**, and optional secret-masked memos/code blocks.
+* **Dynamic Groups & Free-Form Tags:** Organize services, servers, and note folders cleanly under unified Groups with optional free-form Tags.
+* **0ms Search, Sorting & Compact Detail Views:** Multi-keyword search (`/` or `⌘K`), 5 sort orders (`Default`, `Recently updated`, `Recently created`, `Name A–Z`, `Expiring soon`), sticky table headers, full `Created` / `Updated` timestamps, clickable row Detail Modal, and responsive mobile cards.
 
-### 3. Developer-First One-Click Copy & Downloads
-* **Masking-Free Copy:** Copy any secret value directly to the clipboard with a single click—even while masked (`••••••`), without needing to reveal it first.
-* **Snippet Secret Masking:** Masks sensitive `curl` headers or `ssh` commands by default while allowing instant one-click copying.
-* **Card-Level Quick Copy:** Export and copy an entire credential card as `.env` format, `Bearer <Token>`, `JSON`, or raw CLI snippet.
-* **SSH Keys & SSL Certificates:** Preserves line breaks (`\n`) in multiline fields and supports one-click file downloads (`.pem`, `.key`, `.crt`, `.pub`).
-* **Bulk Markdown (`.md`) Importer:** Paste existing Markdown notes to automatically parse services, accounts, fields, and snippets, then encrypt and save them in bulk.
+### 3. Developer-First Copy, Editor & Markdown Migration
+* **Masking-Free & Multi-Field Copy:** Copy hidden secrets without revealing them, or copy from multi-field items in list view via the `+N` quick-copy popover; card quick actions support `.env`, `Bearer <Token>`, `JSON`, and `Snippet`.
+* **Drag-and-Drop Fields, Secret Generator & Duplicate:** Reorder fields with drag-and-drop or `↑`/`↓` buttons, generate random keys/UUIDs inline, or **Duplicate** any existing item instead of maintaining rigid presets.
+* **SSH Keys, SSL Certs & Standard Markdown (`.md`) Export:** Download multiline `.pem`/`.key`/`.crt`/`.pub` key files directly, import `.md` documents with Credential/Note auto-detection and per-item toggles, and export/backup as encrypted JSON or standard Markdown (`.md`).
 
-### 4. Precision UI & Dual Theme
-* High-density developer console interface following **Unslop** design principles, complete with **Graphite Light / Dark** theme switching.
+### 4. Precision UI, 7-Language i18n & Customizable Settings
+* **7 Languages Built In:** English (**default**), Korean, Spanish, German, French, Japanese, and Simplified Chinese (`en`, `ko`, `es`, `de`, `fr`, `ja`, `zh-CN`) selectable on both the Lock Screen and Settings.
+* **Dedicated Settings Page:** Rename your Vault Title anytime (synced to D1), configure theme (**Graphite Light / Dark**), manage encrypted JSON & Markdown backups, and rotate your Master Password.
 
 ---
 
