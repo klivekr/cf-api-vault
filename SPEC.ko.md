@@ -6,9 +6,9 @@
 1. **환경변수 로드 (`.env`):**
    - 작업 시작 시 루트의 `.env` 파일을 로드한다 (`set -a && source <(tr -d '\r' < .env) && set +a`).
    - `.env`에 값이 비어 있거나 정의되지 않은 선택 변수는 아래 기본값을 사용한다:
-     - `APP_TITLE`: `"API Vault"`
-     - `PAGES_PROJECT_NAME`: `"my-api-vault"`
-     - `D1_DATABASE_NAME`: `"my-api-vault-db"`
+     - `APP_TITLE`: `"My Vault"`
+     - `PAGES_PROJECT_NAME`: `"my-vault"`
+     - `D1_DATABASE_NAME`: `"my-vault-db"`
      - `CUSTOM_DOMAIN`: `""` (빈 값이면 커스텀 도메인 연결 단계를 건너뛰고 기본 `*.pages.dev` URL만 사용)
 2. **보안 및 Git 초기화:**
    - 프로젝트 루트에 `.gitignore`를 가장 먼저 생성하여 `.env`, `.env.*` (`!.env.sample`, `!.env.sample.ko` 예외), `.dev.vars`, `.dev.vars.*`, `node_modules/`, `dist/`, `.wrangler/`가 절대 노출되거나 커밋되지 않도록 차단한다.
@@ -61,8 +61,10 @@
 1. **금지 패턴 (Anti-Patterns):**
    - 휴(hue) 간 그라디언트(`bg-gradient-to-r from-indigo-500 to-purple-600` 등), 그라디언트 텍스트, 컬러 글로우/그림자(`shadow-sky-*`, `shadow-indigo-*`), 방사형 배경 워시(`radial-gradient`), `backdrop-blur` 글래스 카드 **절대 사용 금지**.
    - 장식용 `Sparkles` 아이콘, `animate-pulse` / `animate-ping` 루프 모션, `transition-all` catch-all, 대문자 자간 확장 라벨(`uppercase tracking-wider`), 12px 미만 초소형 라벨, 느낌표(`!`)·장황한 `"..."` 플레이스홀더 금지.
-2. **Graphite 듀얼 컬러 팔레트 (`--v-*` CSS 변수 기반 1px 헤어라인 계층):**
-   - **Dark (`html.dark`):** 사이드바/코드 `#0f0f10`, 앱 배경 `#141415`, 카드·모달 `#19191b`, 활성/입력 `#232325`, 보더 `rgba(237, 237, 237, 0.08)`(호버 `0.14`), 텍스트 `#ededed`/`#a1a1a6`/`#85858b`, 프라이머리 `#ededed`+`#141415`, 단일 액센트 `#38bdf8`, 의미색 `#4cc38a`/`#e5484d`.
+2. **Obsidian Slate Dark & Editorial Paper Light 컬러 팔레트 (`--v-*` CSS 변수 + 1px 도트 그리드):**
+   - **Dark (`html.dark`):** 사이드바 `#0b0d11`, 앱 배경 `#0f1218`, 카드·모달 `#151922`(미세 상단 하이라이트 `rgba(255,255,255,0.05)`), 활성/입력 `#1c222e`, 코드 `#0b0d12`, 보더 `rgba(226,232,240,0.08)`(호버 `0.16`), 텍스트 `#f1f5f9`/`#94a3b8`/`#64748b`, 액센트 `#38bdf8`, 의미색 `#34d399`/`#f87171`.
+   - **Light (`:root`):** 사이드바 `#eef1f5`, 앱 배경 `#f6f8fb`, 카드·모달 `#ffffff`, 활성/입력 `#f1f4f9`, 보더 `rgba(15,23,42,0.09)`(호버 `0.18`), 텍스트 `#0f172a`/`#475569`/`#64748b`, 프라이머리 `#0f172a`+`#f8fafc`, 액센트 `#0284c7`(4.5:1 이상 대비), 의미색 `#16a34a`/`#dc2626`.
+   - `LockScreen` 배경에 1px 도트 그리드(`.vault-dot-grid`)를 적용한다.
    - **Light (`:root`):** 사이드바/코드 `#f4f4f5`, 앱 배경 `#fafafa`, 카드·모달 `#ffffff`, 활성/입력 `#f4f4f5`, 보더 `rgba(23, 23, 23, 0.08)`(호버 `0.16`), 텍스트 `#171717`/`#525252`/`#737373`, 프라이머리 `#171717`+`#fafafa`, 단일 액센트 `#0284c7`(4.5:1 이상 대비), 의미색 `#16a34a`/`#dc2626`.
 3. **간격, 중첩 반경, 타이포그래피 & 모바일 반응형:**
    - **4px 그리드 & 중첩 반경:** 패널·모달 `16px`(`rounded-2xl`) → 카드 `12px`(`rounded-xl`) → 컨트롤·필드 `8px`(`rounded-lg`) → 코드블록·태그·키캡 `4px`(`rounded`).
@@ -164,10 +166,10 @@ CREATE INDEX IF NOT EXISTS idx_credentials_expires ON credentials(expires_at);
   - **태그(`tags[]`):** 고정 6개 카테고리 대신 자유 태그를 사용하며, 등록된 태그가 1개 이상일 때만 사이드바에 조건부 노출한다.
   - **사이드바 하단:** 백업/임포트 버튼들을 분산 배치하지 않고 **단일 `설정` 버튼**만 배치해 전용 설정 페이지(`SettingsView`)로 통합한다.
 - **홈 화면 (`HomeOverview.tsx` — 잠금 해제 직후 기본 뷰):**
-  - 전체 항목을 한꺼번에 길게 나열해 생기는 스크롤 피로를 없애기 위해 다음 구성을 기본 제공한다:
-    1. **클릭 가능한 5종 요약 카드** (`전체 항목`, `자격증명`, `보안 메모`, `즐겨찾기`, `만료 임박`).
-    2. **그룹 디렉토리 그리드:** 각 그룹 카드에 모노그램, 그룹명, 자격증명/메모 개수, 최근 수정 시각, 콘솔 링크, **`+` 빠른 추가 버튼**을 표시하고 클릭 시 해당 그룹 화면으로 진입한다.
-    3. **고정 즐겨찾기 그리드:** 즐겨찾기 항목을 상단에서 즉시 조회·복사한다.
+  - 비대칭 Bento 계층으로 항목이 많아져도 쾌적하게 탐색한다:
+    1. **비대칭 Bento 요약 + 빠른 실행 액션:** 좌측 요약 카드(전체 항목 수 + `새 자격증명`/`새 메모`/`가져오기` 퀵 버튼)와 우측 2×2 통계 타일(`자격증명`, `보안 메모`, `즐겨찾기`, `만료 임박`).
+    2. **그룹 디렉토리 그리드:** 각 그룹 카드에 결정론적 톤 모노그램 배지, 그룹명, 자격증명/메모 개수, 최근 수정 시각, 콘솔 링크, **`+` 빠른 추가 버튼** 표시.
+    3. **고정 즐겨찾기 그리드:** `자격증명`/`메모`/`북마크` 유형 배지와 함께 상단에서 즉시 조회·복사한다.
 
 ### 5.2 그룹 뷰, 고정 헤더 컴팩트 리스트 뷰, 상세 모달 & 정렬
 - **상단 워크스페이스 툴바 (`SearchBar.tsx`):**
@@ -184,7 +186,7 @@ CREATE INDEX IF NOT EXISTS idx_credentials_expires ON credentials(expires_at);
 
 ### 5.3 통합 생성·수정·가져오기 모달 (`CredentialModal.tsx` — 프리셋 제거)
 - **단일 `[새 항목]` 모달 탭 구성:**
-  - 생성 시: **`자격증명`** | **`보안 메모`** | **`마크다운 가져오기`** 3개 탭.
+  - 생성 시: **`자격증명`** | **`보안 메모`** | **`가져오기`** (`마크다운 .md` | `브라우저 암호 .csv` | `즐겨찾기 .html`) 3개 탭.
   - 수정 시: **`자격증명`** | **`보안 메모`** 2개 탭 (항목 유형 상호 전환 가능).
 - **고정 필드 프리셋 제거:** 잘 쓰지 않는 하드코딩 프리셋 7종을 제거하고, 기존 항목 카드·행의 **`항목 복제(CopyPlus)`** 버튼으로 기존 구조·그룹을 복제해 재사용한다.
 - **필드 순서 변경 & 시크릿 생성기:**
@@ -192,8 +194,10 @@ CREATE INDEX IF NOT EXISTS idx_credentials_expires ON credentials(expires_at);
   - 단문 입력란에 **보안 문자열 생성기** (`20자 기호 포함`, `16자 영숫자`, `32바이트 hex`, `UUID v4`)를 내장한다.
 - **보안 메모 특화 모듈 블록:**
   - 보안 메모 유형에서는 **체크리스트** (카드·상세 모달에서 클릭 즉시 저장되는 인라인 체크), **링크 목록** (라벨 + URL 바로 열기/복사), **상세 정보 필드** (범용 키-값 쌍), **코드 / 스니펫 블록**을 필요에 따라 추가/제거할 수 있고 메모·스니펫 각각 비밀값 마스킹 토글을 지원한다.
-- **통합 마크다운 가져오기 탭:**
-  - 붙여넣은 `.md` 문서를 `자동 판별(Auto)` / `전체 자격증명` / `전체 보안 메모` 모드로 파싱하며, 미리보기 목록에서 **항목별 자격증명/메모 유형 배지를 개별 전환**한 뒤 일괄 암호화 저장한다.
+- **통합 가져오기 탭 (`마크다운`, `브라우저 암호 CSV`, `즐겨찾기 HTML`):**
+  - **마크다운(`.md`):** `자동 판별` / `전체 자격증명` / `전체 보안 메모` 파싱 및 미리보기 개별 배지 전환 지원.
+  - **브라우저 암호(`.csv`) (`browserBackup.ts`):** RFC-4180 CSV 파서로 Chrome · Edge · Brave(`name,url,username,password,note`) 및 Firefox(`url,username,password,httpRealm,...`) CSV를 파싱해 `#browser-login` 자격증명으로 일괄 암호화 저장.
+  - **브라우저 즐겨찾기(`bookmarks.html`) (`browserBackup.ts`):** `DOMParser`로 Chrome · Edge · Brave · Firefox · Safari 표준 북마크 HTML을 파싱해 **폴더별 `links[]` 보안 메모(`#bookmark`)** 로 일괄 암호화 저장.
 
 ### 5.4 원클릭 복사, 마스킹, 파일 저장 & 복제 UX
 - **비밀값 미공개 원클릭 복사:** 필드·스니펫·메모가 `•••`로 마스킹된 상태에서도 눈 아이콘을 누르지 않고 `복사` 버튼만 클릭하면 즉시 원본이 복사되며 1.5초간 `"복사됨"` 피드백을 표시한다.
@@ -203,7 +207,7 @@ CREATE INDEX IF NOT EXISTS idx_credentials_expires ON credentials(expires_at);
 ### 5.5 전용 설정 페이지 (`SettingsView.tsx`)
 사이드바 하단 `설정` 버튼 클릭 시 열리는 3섹션 전용 페이지:
 1. **일반:** **금고 이름 변경** (D1 동기화 + 브라우저 타이틀 반영), **언어 선택** (7개 언어, 영어 기본값), **테마 선택** (Light / Dark).
-2. **데이터 및 백업:** 암호화 JSON 백업 다운로드/복원, 복호화 Markdown(`.md`) 내보내기, 마크다운 일괄 가져오기 실행.
+2. **데이터 및 백업:** 암호화 JSON 백업 다운로드/복원, 통합 가져오기(`.md`/`.csv`/`.html`), 복호화 Markdown(`.md`) 내보내기, Chrome·Edge·Brave·Firefox 복구용 비밀번호 `.csv` 내보내기(평문 경고 확인 포함), 폴더 구조 보존 `bookmarks.html` 내보내기(Chrome·Edge·Brave·Firefox·Safari 호환).
 3. **보안:** **30초 후 클립보드 자동 비우기** 토글, **마스터 패스워드 변경 (전체 재암호화 로테이션)**, 키보드 단축키 안내(`/` 또는 `⌘K`, `Esc`, `N` 새 항목, `M` 보안 메모, `T` 테마 전환).
 
 ---
@@ -226,6 +230,7 @@ CREATE INDEX IF NOT EXISTS idx_credentials_expires ON credentials(expires_at);
     │   ├── crypto.ts           # PBKDF2, HKDF, AES-256-GCM, fromBase64 -> Uint8Array<ArrayBuffer>
     │   ├── i18n.ts             # 7개 언어 번역 사전 (en, ko, es, de, fr, ja, zh-CN)
     │   ├── mdParser.ts         # .md 파서 (자격증명/메모 자동 판별 및 스니펫 비밀값 감지 포함)
+    │   ├── browserBackup.ts    # Chrome·Edge·Brave·Firefox CSV 암호 & Netscape bookmarks.html 백업/복구
     │   └── formatter.ts        # .env / Bearer / JSON / Markdown / 키 파일 다운로드 유틸
     ├── context/
     │   ├── I18nContext.tsx     # 다국어 상태, localStorage('vault-lang'), <html lang> 동기화

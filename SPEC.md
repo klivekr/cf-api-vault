@@ -6,9 +6,9 @@ Upon reading this `SPEC.md`, you must **autonomously complete the entire workflo
 1. **Load Environment Variables (`.env`):**
    - Load `.env` from the project root at the start (`set -a && source <(tr -d '\r' < .env) && set +a`).
    - If optional variables are empty or undefined in `.env`, fall back to these defaults:
-     - `APP_TITLE`: `"API Vault"`
-     - `PAGES_PROJECT_NAME`: `"my-api-vault"`
-     - `D1_DATABASE_NAME`: `"my-api-vault-db"`
+     - `APP_TITLE`: `"My Vault"`
+     - `PAGES_PROJECT_NAME`: `"my-vault"`
+     - `D1_DATABASE_NAME`: `"my-vault-db"`
      - `CUSTOM_DOMAIN`: `""` (if empty, skip custom domain binding and use the default `*.pages.dev` URL)
 2. **Security & Git Initialization:**
    - Create `.gitignore` at the project root first so `.env`, `.env.*` (`!.env.sample`, `!.env.sample.ko` exceptions), `.dev.vars`, `.dev.vars.*`, `node_modules/`, `dist/`, and `.wrangler/` are never exposed or committed.
@@ -61,8 +61,10 @@ Follow [unslop](https://github.com/heydamir/unslop) principles combined with hig
 1. **Forbidden Patterns:**
    - **Never** use multi-hue gradients (`bg-gradient-to-r from-indigo-500 ...`), gradient text, colored glows/shadows (`shadow-sky-*`, `shadow-indigo-*`), `radial-gradient` background washes, or `backdrop-blur` glass cards.
    - **Never** use decorative `Sparkles` icons, `animate-pulse` / `animate-ping` loops, `transition-all` catch-alls, wide `uppercase tracking-wider` labels, sub-12px tiny labels, or exclamation-heavy / noisy `"..."` placeholders.
-2. **Graphite Dual Color Palette (`--v-*` CSS Variables + 1px Hairlines):**
-   - **Dark (`html.dark`):** Sidebar/code `#0f0f10`, Canvas `#141415`, Card/Modal `#19191b`, Active/Input `#232325`, Border `rgba(237, 237, 237, 0.08)` (hover `0.14`), Text `#ededed` / `#a1a1a6` / `#85858b`, Primary `#ededed` on `#141415`, Accent `#38bdf8`, Semantic `#4cc38a` / `#e5484d`.
+2. **Obsidian Slate Dark & Editorial Paper Light Palette (`--v-*` CSS Variables + Subtle Dot-Grid):**
+   - **Dark (`html.dark`):** Sidebar `#0b0d11`, Canvas `#0f1218`, Card/Modal `#151922` (with specular inset highlight `rgba(255,255,255,0.05)`), Raised `#1c222e`, Code `#0b0d12`, Border `rgba(226,232,240,0.08)` (hover `0.16`), Text `#f1f5f9` / `#94a3b8` / `#64748b`, Accent `#38bdf8`, Semantic `#34d399` / `#f87171`.
+   - **Light (`:root`):** Sidebar `#eef1f5`, Canvas `#f6f8fb`, Card/Modal `#ffffff`, Raised `#f1f4f9`, Border `rgba(15,23,42,0.09)` (hover `0.18`), Text `#0f172a` / `#475569` / `#64748b`, Primary `#0f172a` on `#f8fafc`, Accent `#0284c7` (≥4.5:1 contrast), Semantic `#16a34a` / `#dc2626`.
+   - Apply a crisp 1px architectural dot-grid utility (`.vault-dot-grid`) on `LockScreen`.
    - **Light (`:root`):** Sidebar/code `#f4f4f5`, Canvas `#fafafa`, Card/Modal `#ffffff`, Active/Input `#f4f4f5`, Border `rgba(23, 23, 23, 0.08)` (hover `0.16`), Text `#171717` / `#525252` / `#737373`, Primary `#171717` on `#fafafa`, Accent `#0284c7` (≥4.5:1 contrast), Semantic `#16a34a` / `#dc2626`.
 3. **Spacing, Nested Radius, Typography & Responsive Mobile Polish:**
    - **4px Grid & Nested Radii:** Panels/Modals `16px` (`rounded-2xl`) → Cards `12px` (`rounded-xl`) → Controls/Inputs `8px` (`rounded-lg`) → Code/Tags/Keycaps `4px` (`rounded`).
@@ -165,10 +167,10 @@ CREATE INDEX IF NOT EXISTS idx_credentials_expires ON credentials(expires_at);
   - **Tags (`tags[]`):** Shown conditionally only when at least one tag exists (replaces rigid hardcoded 6-category dropdowns).
   - **Footer:** Single clean `Settings` button leading to the full-page `SettingsView` (instead of cluttering the sidebar bottom with multiple import/export buttons).
 - **Home Overview (`HomeOverview.tsx` — Default Landing View):**
-  - Prevents endless scrolling when vaults grow large:
-    1. **5 Clickable Summary Stat Cards** (`All items`, `Credentials`, `Secure notes`, `Favorites`, `Expiring`).
-    2. **Groups Directory Grid:** Each group card displays a clean monogram badge, group name, credential/note counts, latest `updated_at`, optional console link, and a quick `+` button to add directly into that group. Clicking a group opens its filtered workspace view.
-    3. **Pinned Favorites Grid:** Quick access to starred items with one-click detail inspection and copy.
+  - Designed with asymmetric Bento hierarchy to keep large vaults effortless:
+    1. **Asymmetric Bento Summary + Quick Actions:** Left summary card showing Total count + quick action triggers (`New credential`, `New note`, `Import`), paired with a 2×2 tile grid (`Credentials`, `Secure notes`, `Favorites`, `Expiring (D-30)`).
+    2. **Groups Directory Grid:** Each group card displays a deterministic tonal monogram badge, group name, credential/note counts, latest `updated_at`, optional console link, and a quick `+` button.
+    3. **Pinned Favorites Grid:** Quick access to starred items with visual type badges (`Credential`, `Note`, `Bookmark`).
 
 ### 5.2 Group View, Sticky Compact List View, Detail Modal & Sorting
 - **Top Workspace Toolbar (`SearchBar.tsx`):**
@@ -185,7 +187,7 @@ CREATE INDEX IF NOT EXISTS idx_credentials_expires ON credentials(expires_at);
 
 ### 5.3 Unified Item Modal (`CredentialModal.tsx` — No Field Presets)
 - **Unified `[New item]` Modal with Tabs:**
-  - Create mode tabs: **`Credential`** | **`Secure note`** | **`Import Markdown`**.
+  - Create mode tabs: **`Credential`** | **`Secure note`** | **`Import`** (`Markdown (.md)` | `Passwords (.csv)` | `Bookmarks (.html)`).
   - Edit mode tabs: **`Credential`** | **`Secure note`** (allows converting an item's type seamlessly).
 - **Removed Hardcoded Field Presets:** Users create dynamic fields freely or use **Duplicate item (`CopyPlus`)** on any existing item card/row to clone templates with identical structure and group.
 - **Field Reordering & Secret Generator:**
@@ -193,8 +195,10 @@ CREATE INDEX IF NOT EXISTS idx_credentials_expires ON credentials(expires_at);
   - Built-in **Secret Generator** (`20-char w/ symbols`, `16-char alnum`, `32-byte hex`, `UUID v4`) attached to single-line field inputs.
 - **Note-Specialized Modular Blocks:**
   - Secure notes expose clean toggleable sections for **Checklists** (inline check/uncheck saved persistently from cards and detail modals), **Links** (labeled URLs with open & copy), **Detail fields** (custom key-value pairs), and **Code / Command block** (`memo` / `snippet` with optional secret masking `memoIsSecret` / `snippetIsSecret`).
-- **Unified Markdown Import Tab:**
-  - Supports `Auto`, `Force Credentials`, and `Force Notes` detection modes plus a **per-parsed-item Credential / Note toggle badge** in the preview list prior to encrypted batch upload.
+- **Unified Import Tab (`Markdown`, `Browser Passwords CSV`, `Browser Bookmarks HTML`):**
+  - **`Markdown (.md)`:** Supports `Auto`, `Force Credentials`, and `Force Notes` detection modes plus per-item toggle badges.
+  - **`Passwords (.csv)` (`browserBackup.ts`):** Full RFC-4180 CSV parser supporting Chrome, Edge, Brave (`name,url,username,password,note`), and Firefox (`url,username,password,httpRealm,...`) exports; encrypts entries as `#browser-login` credentials.
+  - **`Bookmarks (.html)` (`browserBackup.ts`):** Native `DOMParser` Netscape Bookmark HTML importer (`Chrome`, `Edge`, `Brave`, `Firefox`, `Safari`) that groups each bookmark folder (`<H3>`) cleanly into an encrypted Secure Note containing `links[]` (`#bookmark`).
 
 ### 5.4 One-Click Copy, Secret Masking & File Exports
 - **Unrevealed Copy:** Clicking `Copy` on masked fields or masked snippets copies the plaintext secret immediately without revealing it on screen (`1.5s` positive check feedback).
@@ -205,7 +209,7 @@ CREATE INDEX IF NOT EXISTS idx_credentials_expires ON credentials(expires_at);
 ### 5.5 Dedicated Full-Page Settings (`SettingsView.tsx`)
 Accessed from the single `Settings` entry in the sidebar footer, organized into 3 clean sections:
 1. **General:** Edit **Vault Title** (D1-synced + live `document.title`), select **Language** (7 languages, English default), select **Theme** (Light / Dark).
-2. **Data & Backup:** Download encrypted JSON backup (`api-vault-backup-YYYYMMDD.json`), restore encrypted JSON backup, export decrypted Markdown (`.md`) archive, or launch Markdown Import.
+2. **Data & Backup:** Download encrypted JSON backup (`vault-backup-YYYYMMDD.json`), restore encrypted JSON backup, launch unified Import (`.md` / `.csv` / `.html`), export decrypted Markdown (`.md`), export Chrome/Edge/Brave/Firefox password recovery `.csv` (with plaintext confirmation warning), and export folder-preserving `bookmarks.html` (`Chrome`, `Edge`, `Brave`, `Firefox`, `Safari`).
 3. **Security:** Toggle **30-second clipboard auto-clear**, execute **Master Password Rotation**, and display keyboard shortcuts (`/` or `⌘K`, `Esc`, `N` New item, `M` New note, `T` Toggle theme).
 
 ---
@@ -228,6 +232,7 @@ Accessed from the single `Settings` entry in the sidebar footer, organized into 
     │   ├── crypto.ts           # PBKDF2, HKDF, AES-256-GCM, fromBase64 -> Uint8Array<ArrayBuffer>
     │   ├── i18n.ts             # 7-language dictionary (en, ko, es, de, fr, ja, zh-CN)
     │   ├── mdParser.ts         # Markdown batch parser with Credential/Note auto-detection & secret heuristics
+    │   ├── browserBackup.ts    # Chrome/Edge/Brave/Firefox CSV passwords + Netscape bookmarks.html import/export
     │   └── formatter.ts        # .env / Bearer / JSON / Markdown export / key file download helpers
     ├── context/
     │   ├── I18nContext.tsx     # Language state, localStorage('vault-lang'), <html lang> sync

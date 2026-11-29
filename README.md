@@ -1,8 +1,8 @@
-# 🔐 Personal API Key & Secure Notes Vault
+# 🔐 cf-vault — Personal Security, Credentials & Notes Vault
 
-**English** | [한국어 (Korean)](./README.ko.md)
+**English** | [한국어 (Korean)](./README.ko.md) | 🌐 [Showcase Site](https://cfvault.klive.kr)
 
-**A Zero-Knowledge, 100% Free, Self-Hosted Security Vault & Encrypted Notes Workspace powered by Cloudflare Pages + D1.**
+**A Zero-Knowledge, 100% Free, Self-Hosted Security Vault for API Keys, Secure Notes, and Browser Backups powered by Cloudflare Pages + D1.**
 
 Stop scattering API keys across `.env` files, cloud docs, and unencrypted sticky notes. Build and own your own private developer & personal vault in minutes—encrypting **multi-account API keys, SSH keys, SSL certificates, and masked CLI snippets** alongside **encrypted notes, interactive checklists, and bookmarks** strictly inside your browser before anything touches Cloudflare D1.
 
@@ -96,10 +96,11 @@ Switch seamlessly between **Credentials** and **Secure Notes** inside one unifie
 * **7 Languages Out of the Box:** Switch anytime between **English (`en`, default)**, **한국어 (`ko`)**, **Español (`es`)**, **Deutsch (`de`)**, **Français (`fr`)**, **日本語 (`ja`)**, and **简体中文 (`zh-CN`)** on the **Lock Screen** (before setup/unlock) or in **Settings**.
 * **Graphite Dual Theme (Unslop Precision UI):** Clean 1px hairline hierarchy, `IBM Plex Sans` + `Pretendard` + `JetBrains Mono` (`tabular-nums`), zero noisy gradients or blurs, and a pre-paint `<head>` script for flicker-free Dark / Light loading. Toggle from the Lock Screen, Top Bar, Settings, or via keyboard.
 
-### 5. Backup, Restore & Markdown Migration (`Settings` → `Data & Backup`)
+### 5. Backup, Restore & Browser Migration (`Settings` → `Data & Backup`)
 * **Encrypted JSON Backup & Restore:** Download an encrypted `.json` snapshot (preserving ciphertext + salt/canary metadata) and restore via batch upsert (`ON CONFLICT(id) DO UPDATE`).
-* **Smart Markdown (`.md`) Batch Importer:** Paste Markdown notes and import using **`Auto`**, **`Force Credentials`**, or **`Force Notes`** parsing—with per-item type toggle badges in the live preview before encrypted batch save.
-* **Standard Markdown (`.md`) Full Export:** Export unlocked items cleanly to portable standard `.md` files with timestamps, checklists, links, fields, and code blocks.
+* **Browser Passwords Backup & Restore (`.csv`):** Import exported password CSVs from **Chrome, Edge, Brave, and Firefox** (`name, url, username, password, note`) into encrypted storage, or export browser-compatible `.csv` back out to restore across any browser.
+* **Browser Bookmarks Backup & Restore (`bookmarks.html`):** Import standard Netscape Bookmark HTML files from **Chrome, Edge, Brave, Firefox, and Safari**—automatically grouping folders into encrypted interactive link notes (`#bookmark`)—and export back to `bookmarks.html` with folder hierarchy intact.
+* **Smart Markdown (`.md`) Import & Export:** Paste Markdown notes with **`Auto`**, **`Force Credentials`**, or **`Force Notes`** parsing + per-item toggle badges, or export unlocked items cleanly to standard `.md`.
 
 ### 6. Keyboard Shortcuts
 
@@ -138,9 +139,9 @@ This repository is a **zero-code blueprint** so you never deal with outdated dep
    CLOUDFLARE_API_TOKEN=your_cloudflare_api_token
 
    # Optional settings
-   APP_TITLE="My API Vault"
-   PAGES_PROJECT_NAME=my-api-vault
-   D1_DATABASE_NAME=my-api-vault-db
+   APP_TITLE="My Vault"
+   PAGES_PROJECT_NAME=my-vault
+   D1_DATABASE_NAME=my-vault-db
    CUSTOM_DOMAIN=
    ```
 

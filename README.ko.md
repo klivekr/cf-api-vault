@@ -1,8 +1,8 @@
-# 🔐 Personal API Key & Secure Notes Vault
+# 🔐 cf-vault — 개인용 통합 보안 · 메모 · 브라우저 백업 금고
 
-[English](./README.md) | **한국어**
+[English](./README.md) | **한국어** | 🌐 [소개 웹사이트](https://cfvault.klive.kr)
 
-**Cloudflare Pages + D1 기반의 100% 무료 셀프호스팅 Zero-Knowledge 통합 보안 금고 & 암호화 메모 워크스페이스입니다.**
+**Cloudflare Pages + D1 기반의 100% 무료 셀프호스팅 Zero-Knowledge 통합 보안 금고 · 암호화 메모 · 브라우저 백업 저장소입니다.**
 
 `.env` 파일, 메모장, 클라우드 문서에 흩어진 API 키와 개인 메모를 더 이상 평문으로 방치하지 마세요. **다중 계정 API 키·SSH 키·SSL 인증서·비밀 마스킹 실행 스니펫**부터 **보안 메모·체크리스트·북마크 링크**까지 브라우저 안에서 즉시 암호화하여 내 Cloudflare 계정에 직접 구축하고 관리할 수 있습니다.
 
@@ -96,10 +96,11 @@ MasterKey
 * **7개 언어 지원:** **영어(`en`, 기본값)**, **한국어(`ko`)**, **Español(`es`)**, **Deutsch(`de`)**, **Français(`fr`)**, **日本語(`ja`)**, **简体中文(`zh-CN`)**을 잠금 화면(초기 설정 전에도 가능)과 설정 페이지에서 즉시 바꿀 수 있습니다.
 * **Graphite Light / Dark 테마 (Unslop 정밀 UI):** 불필요한 그라디언트·글로우·블러를 배제하고 1px 헤어라인, `IBM Plex Sans` + `Pretendard` + `JetBrains Mono`(`tabular-nums`), 첫 페인트 전 FOUC 방지 스크립트로 선명한 화면을 제공합니다. 잠금 화면, 상단 바, 설정 또는 단축키 `T`로 즉시 전환됩니다.
 
-### 5. 데이터 백업, 복원 & 마크다운 마이그레이션 (`설정` → `데이터 및 백업`)
+### 5. 데이터 백업, 복원 & 브라우저 통합 마이그레이션 (`설정` → `데이터 및 백업`)
 * **암호화 JSON 백업 및 복원:** 암호문 상태 그대로 백업 파일(`.json`)을 다운로드하고 D1 배치 업서트(`ON CONFLICT(id) DO UPDATE`)로 안전하게 복원합니다.
-* **스마트 마크다운(`.md`) 일괄 가져오기:** 기존 `.md` 메모나 키 문서를 붙여넣으면 **`자동 판별` / `전체 자격증명` / `전체 보안 메모`** 모드로 파싱하며, 저장 전 미리보기에서 **항목별 자격증명/메모 유형 배지를 개별 전환**할 수 있습니다.
-* **표준 마크다운(`.md`) 전체 내보내기:** 잠금 해제된 전체 금고 내용을 표준 `.md` 문서(생성·수정 일시, 체크리스트, 링크, 필드, 코드 블록 포함)로 내보냅니다.
+* **브라우저 비밀번호 백업/복구 (`.csv`):** **Chrome · Edge · Brave · Firefox**에서 내보낸 비밀번호 CSV(`name, url, username, password, note`)를 암호화 저장하고, 필요 시 브라우저가 다시 읽을 수 있는 호환 CSV로 내보내 복구할 수 있습니다.
+* **브라우저 즐겨찾기 백업/복구 (`bookmarks.html`):** **Chrome · Edge · Brave · Firefox · Safari** 표준 `bookmarks.html`을 불러와 **폴더 단위로 묶어 링크 노트(`#bookmark`)로 암호화 보관**하며, 언제든 폴더 구조가 보존된 `bookmarks.html`로 내보내 모든 브라우저에 복원합니다.
+* **스마트 마크다운(`.md`) 가져오기 및 내보내기:** **`자동 판별` / `전체 자격증명` / `전체 보안 메모`** 파싱과 개별 배지 토글로 `.md` 문서를 일괄 이관하거나 표준 `.md` 파일로 내보냅니다.
 
 ### 6. 키보드 단축키
 
@@ -138,9 +139,9 @@ MasterKey
    CLOUDFLARE_API_TOKEN=your_cloudflare_api_token
 
    # 선택 설정
-   APP_TITLE="My API Vault"
-   PAGES_PROJECT_NAME=my-api-vault
-   D1_DATABASE_NAME=my-api-vault-db
+   APP_TITLE="My Vault"
+   PAGES_PROJECT_NAME=my-vault
+   D1_DATABASE_NAME=my-vault-db
    CUSTOM_DOMAIN=
    ```
 
