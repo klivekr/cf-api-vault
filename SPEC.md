@@ -203,10 +203,10 @@ CREATE INDEX IF NOT EXISTS idx_credentials_expires ON credentials(expires_at);
 - **Card Quick Actions:** `.env`, `Bearer`, `JSON`, `Snippet`, `Favorite`, **`Duplicate (CopyPlus)`**, `Edit`, `Delete`.
 
 ### 5.5 Dedicated Full-Page Settings (`SettingsView.tsx`)
-Accessed from the single `Settings` entry in the sidebar footer, organized into 3 clean tabs:
+Accessed from the single `Settings` entry in the sidebar footer, organized into 3 clean sections:
 1. **General:** Edit **Vault Title** (D1-synced + live `document.title`), select **Language** (7 languages, English default), select **Theme** (Light / Dark).
 2. **Data & Backup:** Download encrypted JSON backup (`api-vault-backup-YYYYMMDD.json`), restore encrypted JSON backup, export decrypted Markdown (`.md`) archive, or launch Markdown Import.
-3. **Security:** Toggle **30-second clipboard auto-clear**, execute **Master Password Rotation**, and view keyboard shortcuts (`/` or `⌘K`, `Esc`).
+3. **Security:** Toggle **30-second clipboard auto-clear**, execute **Master Password Rotation**, and display keyboard shortcuts (`/` or `⌘K`, `Esc`, `N` New item, `M` New note, `T` Toggle theme).
 
 ---
 

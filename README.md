@@ -2,10 +2,12 @@
 
 **English** | [한국어 (Korean)](./README.ko.md)
 
-A Zero-Knowledge personal security vault built on **Cloudflare Pages + D1**.  
-Encrypt and manage **both developer credentials** (multi-account API keys, OAuth secrets, S3/R2 endpoints, SSH keys, SSL certificates `.pem`/`.crt`, masked connection snippets) **and personal secure notes** (encrypted memos, interactive checklists, links, custom key-value fields) directly in your browser—with instant `0ms` search, group home dashboard, and one-click copy.
+**A Zero-Knowledge, 100% Free, Self-Hosted Security Vault & Encrypted Notes Workspace powered by Cloudflare Pages + D1.**
 
-> 🤖 **AI Agent Autonomous Build Support:** Designed as a zero-code blueprint. Simply provide `SPEC.md` and `.env` to an AI coding agent (`agy`, Claude Code, Cursor, etc.), and it will generate the full codebase, provision D1, configure secrets, and deploy to Cloudflare Pages automatically.
+Stop scattering API keys across `.env` files, cloud docs, and unencrypted sticky notes. Build and own your own private developer & personal vault in minutes—encrypting **multi-account API keys, SSH keys, SSL certificates, and masked CLI snippets** alongside **encrypted notes, interactive checklists, and bookmarks** strictly inside your browser before anything touches Cloudflare D1.
+
+> 💰 **$0 / Free to Host:** Designed to run comfortably on the **Cloudflare Pages + D1 Free Tier**—no VPS bills, no monthly SaaS subscriptions, and no third-party analytics or trackers.  
+> 🤖 **Zero-Code AI Deployment:** This repository contains clean architectural blueprints (`SPEC.md` + `.env.sample`). Just hand `SPEC.md` and your `.env` to an AI coding agent (`agy`, Claude Code, Cursor, etc.), and it will write the full codebase, create D1, configure `JWT_SECRET`, deploy Pages, and verify the live API end-to-end.
 
 ---
 
@@ -13,41 +15,108 @@ Encrypt and manage **both developer credentials** (multi-account API keys, OAuth
 
 ---
 
-## ✨ Key Features
+## ✨ Why Build Your Own?
 
-### 1. Zero-Knowledge Client-Side Encryption
-* **Dual-Key Derivation:** Uses the browser-native Web Crypto API (`PBKDF2-SHA256` + `HKDF`) to derive two separate keys from your Master Password: an **`AuthKey`** (for server authentication) and a non-extractable **`EncryptionKey`** (for local encryption/decryption).
-* **Zero Plaintext Storage:** All credentials, secret fields, certificates, snippets, memos, checklists, and links are encrypted in the browser with `AES-256-GCM` before being saved to Cloudflare D1.
-* **Auto-Lock, Clipboard Auto-Clear & Key Rotation:** Integrated sidebar lock timer (`[● 14:59 🔒]`) with 15-minute auto-lock, optional 30-second clipboard auto-clear, and Master Password rotation with atomic client-side re-encryption.
-
-### 2. Unified Credentials, Secure Notes & Home Groups Directory
-* **Home Overview Dashboard:** Avoids scrolling fatigue on large vaults with clickable summary stats, a **Groups Directory grid** (item counts, latest update timestamp, quick `+` add), and **Pinned Favorites**.
-* **Credentials & Secure Notes Side-by-Side:** Store API credentials alongside modular Secure Notes featuring interactive **checklists**, labeled **links**, **custom detail fields**, and optional secret-masked memos/code blocks.
-* **Dynamic Groups & Free-Form Tags:** Organize services, servers, and note folders cleanly under unified Groups with optional free-form Tags.
-* **0ms Search, Sorting & Compact Detail Views:** Multi-keyword search (`/` or `⌘K`), 5 sort orders (`Default`, `Recently updated`, `Recently created`, `Name A–Z`, `Expiring soon`), sticky table headers, full `Created` / `Updated` timestamps, clickable row Detail Modal, and responsive mobile cards.
-
-### 3. Developer-First Copy, Editor & Markdown Migration
-* **Masking-Free & Multi-Field Copy:** Copy hidden secrets without revealing them, or copy from multi-field items in list view via the `+N` quick-copy popover; card quick actions support `.env`, `Bearer <Token>`, `JSON`, and `Snippet`.
-* **Drag-and-Drop Fields, Secret Generator & Duplicate:** Reorder fields with drag-and-drop or `↑`/`↓` buttons, generate random keys/UUIDs inline, or **Duplicate** any existing item instead of maintaining rigid presets.
-* **SSH Keys, SSL Certs & Standard Markdown (`.md`) Export:** Download multiline `.pem`/`.key`/`.crt`/`.pub` key files directly, import `.md` documents with Credential/Note auto-detection and per-item toggles, and export/backup as encrypted JSON or standard Markdown (`.md`).
-
-### 4. Precision UI, 7-Language i18n & Customizable Settings
-* **7 Languages Built In:** English (**default**), Korean, Spanish, German, French, Japanese, and Simplified Chinese (`en`, `ko`, `es`, `de`, `fr`, `ja`, `zh-CN`) selectable on both the Lock Screen and Settings.
-* **Dedicated Settings Page:** Rename your Vault Title anytime (synced to D1), configure theme (**Graphite Light / Dark**), manage encrypted JSON & Markdown backups, and rotate your Master Password.
+| Benefit | What It Means for You |
+| :--- | :--- |
+| **💸 $0 / Month Forever** | Hosts on Cloudflare Pages + D1 Free Tier—fast global edge access without paying per-seat vault subscriptions or renting a server. |
+| **🛡️ True Zero-Knowledge** | Encryption keys never leave browser memory. Cloudflare D1 only stores `AES-256-GCM` ciphertext and a random 12-byte IV per item. |
+| **🧰 Credentials + Secure Notes** | Replace spreadsheets, `.env` snippets, and plain note apps with one unified, `0ms` searchable console. |
+| **⚡ Ready in Minutes** | No manual boilerplate wiring—an AI agent builds, configures, deploys, and verifies everything from `SPEC.md` + `.env`. |
+| **🌍 7 Languages & Dual Theme** | Instant switching across 7 languages (`en` default) and Graphite Light / Dark themes even before unlocking. |
 
 ---
 
-## 🚀 Quick Start (One-Click Build & Deploy via AI Agent)
+## 🔐 Security & Stability Architecture
 
-This repository contains the architectural specification rather than pre-built source files. Follow the 3 steps below to deploy your own private vault on Cloudflare.
+Your Master Password never touches the server, and plaintext secrets are never stored in D1.
 
-### Step 1. Create a Cloudflare API Token & Configure `.env`
+```text
+Master Password + Random 16-byte Salt
+   │
+   ▼  PBKDF2 (SHA-256, 100,000 iterations — browser Web Crypto API)
+MasterKey
+   ├──► HKDF ──► AuthKey ──► Server verifies SHA-256 hash (constant-time)
+   │                         Issues HttpOnly · Strict · Secure JWT cookie (1h TTL)
+   └──► HKDF ──► EncryptionKey (extractable: false, React memory ONLY)
+                             Decrypts Canary & encrypts/decrypts all items via AES-256-GCM
+```
 
-1. Copy `.env.sample` to `.env`:
+* **Zero Plaintext in Database:** Service secrets, custom fields, certificates, execution snippets, memos, checklists, links, and tags are packed into a JSON payload and encrypted client-side with `AES-256-GCM` + unique 12-byte IVs.
+* **Non-Extractable Memory Key (`extractable: false`):** The decryption `CryptoKey` exists solely inside browser memory and cannot be exported or sent over the network.
+* **Canary Integrity Check:** Unlocks verify a locally encrypted canary string before decrypting any vault items.
+* **15-Minute Auto-Lock & Integrated Countdown:** Automatically wipes keys and decrypted memory after 15 minutes of inactivity or on page refresh. A compact live timer pill (**`[● 14:59 🔒]`**) sits right inside the sidebar lock button for one-click immediate locking.
+* **30-Second Clipboard Auto-Clear (Optional):** When enabled in Settings, copied secrets are automatically cleared from your clipboard after 30 seconds (only if that copied value is still active in the clipboard).
+* **Atomic Master Password Rotation (`/api/vault/rotate`):** Change your master password anytime in Settings. The browser validates your current password, generates a fresh 16-byte salt, re-encrypts the canary and **every** vault item locally, checks exact item count integrity, and swaps everything atomically via Cloudflare D1 `db.batch()`.
+* **Hardened Session Handling:** Uses `HttpOnly`, `SameSite=Strict` (`Secure` on HTTPS) JWT cookies backed by `JWT_SECRET` stored as an encrypted Cloudflare Pages Secret.
+
+---
+
+## 🚀 Complete Feature Overview
+
+### 1. Specialized for Both Developer Credentials & Secure Notes
+Switch seamlessly between **Credentials** and **Secure Notes** inside one unified **`[New item]`** 3-tab modal (`Credential` | `Secure note` | `Import Markdown`)—or convert an item's type anytime during edits.
+
+* **For Developer Credentials (API Keys, SSH, SSL, CLI):**
+  * **Dynamic Fields + Masking + Multiline:** Add unlimited custom key-value fields with independent **Secret (`•••`)** and **Multiline (`\n`-preserving)** toggles.
+  * **Drag-and-Drop & Button Reordering:** Reorder fields smoothly with drag handles (`GripVertical`) or `↑` / `↓` buttons.
+  * **Built-In Secret Generator:** Generate strong random strings inline (`20-char w/ symbols`, `16-char alnum`, `32-byte hex`, or `UUID v4`).
+  * **Secret-Masked Snippets:** Store `curl`, `ssh`, or CLI run snippets with `snippetIsSecret` masking enabled by default—copy the raw command with one click without unmasking it on screen.
+  * **One-Click Copy & Key Downloads:** Copy unmasked secrets directly (`1.5s` check feedback), export cards as **`.env`**, **`Bearer <Token>`**, **`JSON`**, or **`Snippet`**, and download multiline SSH keys / SSL certificates directly as **`.pem`**, **`.key`**, **`.crt`**, or **`.pub`**.
+  * **Multi-Field List Copy (`+N` Popover):** In compact table view, entries with 2+ fields reveal all fields, `.env`, and `Bearer` copy options from an inline popover.
+  * **Expiration Tracking (`D-30`):** Add optional `YYYY-MM-DD` expiry dates to highlight expiring SSL certs or tokens in `Expiring (D-30)`.
+  * **Duplicate Instead of Presets (`CopyPlus`):** Clone any existing credential or note (preserving its group, type, tags, and field layout) in one click instead of maintaining rigid field presets.
+
+* **For Secure Notes (Memos, Checklists, Bookmarks):**
+  * **Modular Note Blocks:** Combine encrypted **Memo body** (with optional **Secret Masking** toggle), **Interactive Checklists**, **Labeled Links** (one-click open & copy), **Detail Fields** (custom metadata pairs), and **Code / Command Blocks**.
+  * **Inline Live Checklists:** Check or uncheck checklist items right from the card or Detail Modal—changes re-encrypt and save to D1 automatically without opening the full editor.
+  * **Quick Note Capture Bar:** Add 1-line encrypted notes immediately from the top of the `Secure notes` view.
+  * **Single-Note `.md` Export:** Export any note individually as a clean standard Markdown file.
+
+### 2. Home Dashboard, Unified Grouping & Instant Navigation
+* **Home Groups Directory (`HomeOverview`):** Prevents overwhelming endless scrolling on large vaults. Opens to 5 clickable summary stat cards (`Total`, `Credentials`, `Notes`, `Favorites`, `Expiring`), a **Groups Directory grid** (monogram badge, credential/note counts, latest `Updated` time, console URL shortcut, and `+` quick add), and **Pinned Favorites**.
+* **Unified Groups & Conditional Tags:** Organize cloud services, servers, and note folders under unified **Groups**, plus optional free-form **Tags** (sidebar `Tags` section appears only when tags exist).
+* **Clickable Home Header & Editable Vault Name:** Click **`[ShieldCheck + Vault Name]`** in the sidebar to jump home anytime. Rename your Vault Title in **Settings → General**—persisted in D1 (`vault_config.vault_title`) and reflected live across the sidebar, lock screen, and browser tab title.
+
+### 3. `0ms` Search, Sorting, Sticky List View & Mobile Polish
+* **`0ms` Client-Side Multi-Keyword Search:** After unlock, searches run locally in decrypted memory across groups, titles, tags, URLs, field labels/values, checklists, links, snippets, and memos with highlighted matches—never exposing masked secrets until revealed.
+* **5 Sort Modes (Saved Automatically):** Sort by `Default (Favorites)`, `Recently updated`, `Recently created`, `Name (A-Z)`, or `Expiring soonest`.
+* **Sticky Table Headers, Full Timestamps & Detail Modal:** Desktop List view keeps column headers (`<thead>`) pinned during scroll, prints full single-line `YYYY-MM-DD HH:mm` timestamps for both `Created` and `Updated`, and opens a clean **Item Detail Modal** when you click any row.
+* **Responsive Mobile Experience:** Automatically adapts with a drawer sidebar (`< lg`), compact touch-friendly mobile cards (`md:hidden`) in List view, and fullscreen bottom-sheet modals (`< sm`).
+
+### 4. Built-In 7-Language i18n & Graphite Light / Dark Themes
+* **7 Languages Out of the Box:** Switch anytime between **English (`en`, default)**, **한국어 (`ko`)**, **Español (`es`)**, **Deutsch (`de`)**, **Français (`fr`)**, **日本語 (`ja`)**, and **简体中文 (`zh-CN`)** on the **Lock Screen** (before setup/unlock) or in **Settings**.
+* **Graphite Dual Theme (Unslop Precision UI):** Clean 1px hairline hierarchy, `IBM Plex Sans` + `Pretendard` + `JetBrains Mono` (`tabular-nums`), zero noisy gradients or blurs, and a pre-paint `<head>` script for flicker-free Dark / Light loading. Toggle from the Lock Screen, Top Bar, Settings, or via keyboard.
+
+### 5. Backup, Restore & Markdown Migration (`Settings` → `Data & Backup`)
+* **Encrypted JSON Backup & Restore:** Download an encrypted `.json` snapshot (preserving ciphertext + salt/canary metadata) and restore via batch upsert (`ON CONFLICT(id) DO UPDATE`).
+* **Smart Markdown (`.md`) Batch Importer:** Paste Markdown notes and import using **`Auto`**, **`Force Credentials`**, or **`Force Notes`** parsing—with per-item type toggle badges in the live preview before encrypted batch save.
+* **Standard Markdown (`.md`) Full Export:** Export unlocked items cleanly to portable standard `.md` files with timestamps, checklists, links, fields, and code blocks.
+
+### 6. Keyboard Shortcuts
+
+| Shortcut | Action |
+| :--- | :--- |
+| `/` or `⌘K` (`Ctrl+K`) | Focus search bar |
+| `Esc` | Clear search & unfocus |
+| `N` | Open New item modal |
+| `M` | Open Quick Secure note modal |
+| `T` | Toggle Graphite Dark / Light theme |
+
+---
+
+## ⚡ Quick Start: Deploy Free on Cloudflare in 3 Steps
+
+This repository is a **zero-code blueprint** so you never deal with outdated dependencies. Your AI agent generates fresh, verified code directly onto your Cloudflare account.
+
+### Step 1. Create a Free Cloudflare API Token & `.env`
+
+1. Sign up for a free account at https://dash.cloudflare.com if you don't have one yet.
+2. Copy `.env.sample` to `.env`:
    ```bash
    cp .env.sample .env
    ```
-2. Find your **Account ID** on the [Cloudflare Dashboard](https://dash.cloudflare.com) (`Workers & Pages` right sidebar), then create a Custom Token under [API Tokens](https://dash.cloudflare.com/profile/api-tokens) with the following permissions:
+3. Copy your **Account ID** from **Cloudflare Dashboard → Workers & Pages** (right sidebar), then go to https://dash.cloudflare.com/profile/api-tokens → **Create Custom Token** with:
    * **Required Permissions:**
      * `Account` | `D1` | `Edit`
      * `Account` | `Cloudflare Pages` | `Edit`
@@ -55,7 +124,7 @@ This repository contains the architectural specification rather than pre-built s
    * **Optional Permissions (only if binding a custom domain automatically):**
      * `Zone` | `Zone` | `Read`
      * `Zone` | `DNS` | `Edit`
-3. Fill in `.env`. Leave `CUSTOM_DOMAIN` empty if you want to use the default `*.pages.dev` URL:
+4. Fill in `.env` (leave `CUSTOM_DOMAIN` blank to use your free `*.pages.dev` URL):
    ```env
    CLOUDFLARE_ACCOUNT_ID=your_cloudflare_account_id
    CLOUDFLARE_API_TOKEN=your_cloudflare_api_token
@@ -67,27 +136,27 @@ This repository contains the architectural specification rather than pre-built s
    CUSTOM_DOMAIN=
    ```
 
-### Step 2. Run Your AI Coding Agent
+### Step 2. Let Your AI Coding Agent Build & Deploy
 
-With `SPEC.md` and `.env` in your project root, instruct your AI agent (`agy`, Claude Code, Cursor, etc.):
+Place `SPEC.md` and `.env` in your project root and ask your AI agent (`agy`, Claude Code, Cursor, etc.):
 
 ```text
 Read SPEC.md and complete the full build, setup, and deployment as instructed.
 ```
 
-The agent will automatically:
-1. Ensure `.gitignore` protects `.env` and local secrets
-2. Provision the Cloudflare D1 database and apply `schema.sql` remotely
-3. Generate and build the frontend (React + Tailwind) and backend (Hono Pages Functions)
-4. Deploy to Cloudflare Pages, register `JWT_SECRET`, and redeploy
-5. Bind `CUSTOM_DOMAIN` and DNS CNAME (if configured)
-6. Verify the live `/api/vault/status` endpoint via `curl` and report your URL
+The agent autonomously handles everything:
+1. Configures `.gitignore` to keep `.env` and local secrets strictly private
+2. Provisions your Cloudflare D1 database and applies `schema.sql` (`--remote` + `--local`)
+3. Generates and builds the React + Tailwind frontend and Hono Pages Functions backend (`tsc --noEmit && vite build`)
+4. Creates the Cloudflare Pages project, deploys, binds a random `JWT_SECRET`, and redeploys
+5. Connects `CUSTOM_DOMAIN` + DNS CNAME automatically (if provided)
+6. Verifies `/api/vault/status` via `curl` and reports your live URL
 
-### Step 3. Set Your Master Password
+### Step 3. Set Your Master Password & Start Using
 
-Open the deployed URL (`https://<your-project>.pages.dev` or your custom domain) and set your **Master Password** on first launch.
+Open your live URL (`https://<your-project>.pages.dev` or your custom domain), pick your preferred language and Light/Dark theme on the Lock Screen, and set your **Master Password**.
 
-> ⚠️ **Important:** Because this vault uses Zero-Knowledge encryption, lost Master Passwords cannot be recovered. Store a backup of your Master Password in a safe place.
+> ⚠️ **Important Security Reminder:** Because encryption is strictly Zero-Knowledge, **no one (not even Cloudflare or this app) can recover a lost Master Password**. Back up your Master Password safely offline and periodically download an encrypted JSON backup from Settings.
 
 ---
 
@@ -107,7 +176,7 @@ Open the deployed URL (`https://<your-project>.pages.dev` or your custom domain)
 │   └── preview.png      # UI preview screenshot
 ├── .env.sample          # Cloudflare environment variables template (English)
 ├── .env.sample.ko       # Cloudflare environment variables template (Korean)
-├── .gitignore           # Git ignore rules protecting .env and build artifacts
+├── .gitignore           # Git ignore rules protecting .env, .dev.vars, and build artifacts
 ├── README.md            # English documentation
 ├── README.ko.md         # Korean documentation
 ├── SPEC.md              # Autonomous AI agent build specification (English)
