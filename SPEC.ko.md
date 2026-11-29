@@ -223,7 +223,15 @@ CREATE INDEX IF NOT EXISTS idx_credentials_expires ON credentials(expires_at);
 ├── package.json
 ├── functions/
 │   └── api/
-│       └── [[route]].ts        # Hono 기반 백엔드 API
+│       └── [[route]].ts        # Hono 기반 백엔드 API (쿠키·확장앱 Bearer 인증 및 extension:// 전용 CORS 포함)
+├── extension/                  # 외부 패키지 0개 하이브리드 MV3 Auto-Fill 확장앱 (activeTab 기본 + 선택적 인라인)
+│   ├── manifest.json           # Chromium MV3 (Chrome/Edge/Brave/Whale/삼성인터넷PC/Vivaldi/Opera/Arc)
+│   ├── manifest.firefox.json   # Firefox MV3 (gecko 설정 및 data_collection_permissions: none)
+│   ├── crypto.js / matcher.js  # PBKDF2/HKDF/AES-256-GCM + 피싱 방지 엄격 도메인 매처
+│   ├── background.js           # TRUSTED_CONTEXTS 메모리 세션 (15분 알람), Bearer API 통신, frameIds:[0] 실행
+│   ├── autofill-action.js      # 최상위 프레임 Origin 검증 DOM 입력기 (React/Vue 이벤트 호환)
+│   ├── inline-content.js       # 선택적 Shadow DOM 인라인 버튼 (optional_host_permissions 동의 시에만 등록)
+│   └── popup.html/css/js       # 한/영 · Dark/Light 팝업 UI 및 icons/
 └── src/
     ├── types.ts                # EntryType, CredentialField, ChecklistItem, NoteLink, CredentialPayload
     ├── lib/
@@ -252,10 +260,10 @@ CREATE INDEX IF NOT EXISTS idx_credentials_expires ON credentials(expires_at);
 
 ### API 엔드포인트 (`functions/api/[[route]].ts`)
 - `GET /api/vault/status` — `initialized`, `vault_title`, `salt`, `canary_cipher`, `canary_iv` 반환
-- `POST /api/vault/setup` — 최초 마스터 패스워드 및 `vault_title` 설정 + JWT 쿠키 발급
-- `POST /api/vault/unlock` — `auth_key_hash` 상수 시간 검증 후 JWT 세션 쿠키 발급
+- `POST /api/vault/setup` — 최초 마스터 패스워드 및 `vault_title` 설정 + JWT 쿠키 발급 (`X-Vault-Client: extension` 헤더 시 `session_token` 반환)
+- `POST /api/vault/unlock` — `auth_key_hash` 상수 시간 검증 후 JWT 세션 쿠키 발급 (`X-Vault-Client: extension` 전용 `session_token` 반환)
 - `POST /api/vault/lock` — 세션 쿠키 만료 처리
-- *(이하 라우트는 JWT 쿠키 검증 미들웨어 필수)*
+- *(이하 라우트는 `HttpOnly` JWT 쿠키 또는 `Authorization: Bearer` 헤더 검증 필수, CORS는 `chrome-extension://`·`moz-extension://`·`extension://` 오리진만 허용하고 일반 웹사이트 preflight는 `403` 차단)*
 - `PUT /api/vault/settings` — `vault_config.vault_title` 수정 (`1~60`자)
 - `POST /api/vault/rotate` — 현재 `AuthKey` 검증 및 항목 수 일치(`COUNT_MISMATCH`) 검증 후 `db.batch()`로 `vault_config` 및 전체 `credentials` 원자적 재암호화 + 새 JWT 쿠키 발급
 - `GET /api/credentials` — 전체 항목 조회 (암호문 상태 그대로 반환)

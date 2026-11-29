@@ -96,11 +96,49 @@ Switch seamlessly between **Credentials** and **Secure Notes** inside one unifie
 * **7 Languages Out of the Box:** Switch anytime between **English (`en`, default)**, **한국어 (`ko`)**, **Español (`es`)**, **Deutsch (`de`)**, **Français (`fr`)**, **日本語 (`ja`)**, and **简体中文 (`zh-CN`)** on the **Lock Screen** (before setup/unlock) or in **Settings**.
 * **Graphite Dual Theme (Unslop Precision UI):** Clean 1px hairline hierarchy, `IBM Plex Sans` + `Pretendard` + `JetBrains Mono` (`tabular-nums`), zero noisy gradients or blurs, and a pre-paint `<head>` script for flicker-free Dark / Light loading. Toggle from the Lock Screen, Top Bar, Settings, or via keyboard.
 
-### 5. Backup, Restore & Browser Migration (`Settings` → `Data & Backup`)
+### 5. Backup, Restore & Cross-Browser Migration (`Settings` → `Data & Backup`)
 * **Encrypted JSON Backup & Restore:** Download an encrypted `.json` snapshot (preserving ciphertext + salt/canary metadata) and restore via batch upsert (`ON CONFLICT(id) DO UPDATE`).
-* **Browser Passwords Backup & Restore (`.csv`):** Import exported password CSVs from **Chrome, Edge, Brave, and Firefox** (`name, url, username, password, note`) into encrypted storage, or export browser-compatible `.csv` back out to restore across any browser.
-* **Browser Bookmarks Backup & Restore (`bookmarks.html`):** Import standard Netscape Bookmark HTML files from **Chrome, Edge, Brave, Firefox, and Safari**—automatically grouping folders into encrypted interactive link notes (`#bookmark`)—and export back to `bookmarks.html` with folder hierarchy intact.
+* **Browser Passwords Backup & Restore (`.csv`):** Import exported password CSVs from **Chrome, Edge, Brave, Naver Whale, Vivaldi, Opera, Arc, Samsung Internet, and Firefox** (`name, url, username, password, note`) into encrypted storage, or export browser-compatible `.csv` back out to restore across any browser.
+* **Browser Bookmarks Backup & Restore (`bookmarks.html`):** Import standard Netscape Bookmark HTML files from **Chrome, Edge, Brave, Firefox, Safari, Naver Whale, Samsung Internet, Vivaldi, Opera, and Arc**—automatically grouping folders into encrypted interactive link notes (`#bookmark`)—and export back to `bookmarks.html` with folder hierarchy intact.
 * **Smart Markdown (`.md`) Import & Export:** Paste Markdown notes with **`Auto`**, **`Force Credentials`**, or **`Force Notes`** parsing + per-item toggle badges, or export unlocked items cleanly to standard `.md`.
+
+---
+
+## 🧩 Hybrid Browser Auto-Fill Extension (`extension/`)
+
+Zero-dependency Manifest V3 companion extension supporting **Google Chrome, Brave, Microsoft Edge, Naver Whale, Samsung Internet (Windows PC), Vivaldi, Opera, Arc**, and **Mozilla Firefox** (`manifest.firefox.json`).
+
+### Browser Compatibility Matrix
+
+| Browser | Password `.csv` Backup/Restore | Bookmarks `.html` Backup/Restore | Auto-Fill Extension (`extension/`) |
+| :--- | :---: | :---: | :---: |
+| **Chrome / Brave / Arc / Vivaldi / Opera** | ✅ Yes | ✅ Yes | ✅ Load unpacked / CWS (MV3) |
+| **Microsoft Edge** | ✅ Yes | ✅ Yes | ✅ Load unpacked / Edge Add-ons |
+| **Naver Whale** | ✅ Yes | ✅ Yes | ✅ Load unpacked / Whale Store |
+| **Samsung Internet (Windows PC)** | ✅ Yes | ✅ Yes | ✅ Chromium MV3 compatible |
+| **Samsung Internet (Android Mobile)** | ✅ Export/Import | ✅ Bookmarks HTML | ⚠️ Desktop MV3 unsupported (use Web Vault copy) |
+| **Mozilla Firefox** | ✅ Yes | ✅ Yes | ✅ `manifest.firefox.json` (`about:debugging`) |
+| **Safari** | — | ✅ Yes | — (Use Web Vault & Bookmarks HTML) |
+
+### Security-First Hybrid Design (Why Your Vault Cannot Be Leaked)
+* **`activeTab` Least-Privilege Default:** By default, **zero scripts are injected** into the websites you browse. Code runs solely on the single active tab when you click **Fill** or press `Ctrl+Shift+L` (`⌘⇧L`).
+* **Optional Inline Form Icon (`optional_host_permissions`):** Want a `🔐` icon inside password fields? Turn it on in extension Settings to grant runtime `https://*/*` access—and revoke it in one click anytime.
+* **RAM-Only Trusted Session (`chrome.storage.session`):** Enforces `TRUSTED_CONTEXTS` access level so webpage scripts can never read unlocked cache; clears automatically on 15-minute idle alarm (`chrome.alarms`), Lock click, or browser close.
+* **Anti-Phishing & Top-Frame Lock:** Parses URLs strictly (`evil-github.com` never matches `github.com`), restricts injection strictly to top frames (`frameIds: [0]`), blocks auto-fill on plain `http://` pages (except `localhost`), and transmits only the single clicked login (never the full vault).
+* **Zero Supply-Chain Risk & Strict API CORS:** 100% pure browser ES modules with **0 external npm packages** (`eval` / remote code prohibited). Your Vault API only permits CORS from `chrome-extension://` / `moz-extension://` origins (`403` to arbitrary sites).
+
+### How to Install & Use (`Load Unpacked`)
+1. Download [`cf-vault-extension.zip`](https://cfvault.klive.kr/downloads/cf-vault-extension.zip) (or clone this repo and use the `extension/` folder).
+2. Open your browser's extension page and enable **Developer mode**:
+   * **Chrome:** `chrome://extensions` → Developer mode ON → **Load unpacked** → select `extension/`
+   * **Edge:** `edge://extensions` → Developer mode ON → **Load unpacked** → select `extension/`
+   * **Brave:** `brave://extensions` → Developer mode ON → **Load unpacked** → select `extension/`
+   * **Naver Whale:** `whale://extensions` → Developer mode ON → **Load unpacked** → select `extension/`
+   * **Vivaldi / Opera / Arc / Samsung Internet (PC):** Open Extensions (`chrome://extensions` or `opera://extensions`) → Developer mode ON → **Load unpacked** → select `extension/`
+   * **Firefox:** Rename/copy `manifest.firefox.json` over `manifest.json`, then visit `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on** → select `manifest.json`
+3. **Connect & Use:**
+   * Click the extension icon → enter your deployed Vault URL (e.g., `https://my-vault.pages.dev`) + allow host permission for that single domain → unlock with your Master Password.
+   * Visit any saved login page and press **`Ctrl+Shift+L`** (`⌘⇧L`) or click **`Fill`** in the popup. *(Optionally enable **Inline Auto-Fill icon** inside extension Settings.)*
 
 ### 6. Keyboard Shortcuts
 
@@ -189,6 +227,7 @@ Open your live URL (`https://<your-project>.pages.dev` or your custom domain), p
 │   ├── showcase-settings-en.png     # Settings + Lock Screen showcase
 │   ├── showcase-*-ko.png            # Korean showcase banners
 │   └── screenshots/{en,ko}/         # Clean standalone UI screens (01–09) for web/docs reuse
+├── extension/                       # Zero-dependency hybrid MV3 Auto-Fill extension (Chrome/Edge/Brave/Whale/Firefox)
 ├── .env.sample                      # Cloudflare environment variables template (English)
 ├── .env.sample.ko                   # Cloudflare environment variables template (Korean)
 ├── .gitignore                       # Git ignore rules protecting .env, .dev.vars, and build artifacts

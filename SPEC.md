@@ -225,7 +225,15 @@ Accessed from the single `Settings` entry in the sidebar footer, organized into 
 ├── package.json
 ├── functions/
 │   └── api/
-│       └── [[route]].ts        # Hono API routes (vault status/settings/auth/rotate + credentials CRUD)
+│       └── [[route]].ts        # Hono API routes (vault status/settings/auth/rotate, extension Bearer/CORS, credentials CRUD)
+├── extension/                  # Zero-dependency hybrid MV3 Auto-Fill companion extension (activeTab + optional inline)
+│   ├── manifest.json           # Chromium MV3 manifest (Chrome/Edge/Brave/Whale/Samsung PC/Vivaldi/Opera/Arc)
+│   ├── manifest.firefox.json   # Firefox MV3 manifest w/ gecko settings & data_collection_permissions: none
+│   ├── crypto.js / matcher.js  # PBKDF2/HKDF/AES-256-GCM + strict anti-spoofing host matcher
+│   ├── background.js           # Trusted session cache (15m alarm), Bearer API fetch, frameIds:[0] executor
+│   ├── autofill-action.js      # Top-frame origin-locked DOM autofill (native value setter + input/change events)
+│   ├── inline-content.js       # Optional closed Shadow DOM inline badge (registered only via optional_host_permissions)
+│   └── popup.html/css/js       # Bilingual (EN/KO) Dark/Light popup UI + icons/
 └── src/
     ├── types.ts                # EntryType, CredentialField, ChecklistItem, NoteLink, CredentialPayload
     ├── lib/
@@ -254,10 +262,10 @@ Accessed from the single `Settings` entry in the sidebar footer, organized into 
 
 ### API Endpoints (`functions/api/[[route]].ts`)
 - `GET /api/vault/status` — Returns `{ initialized, vault_title, salt?, canary_cipher?, canary_iv? }` (queries `vault_config`, falling back to safe defaults if `vault_title` column needs migration or pre-setup).
-- `POST /api/vault/setup` — Initializes `vault_config` (`id = 1`, optional `vault_title`, `salt`, `auth_key_hash`, `canary_cipher`, `canary_iv`) and sets JWT cookie.
-- `POST /api/vault/unlock` — Constant-time `auth_key_hash` verification and JWT cookie issuance.
+- `POST /api/vault/setup` — Initializes `vault_config` (`id = 1`, optional `vault_title`, `salt`, `auth_key_hash`, `canary_cipher`, `canary_iv`) and sets JWT cookie (also returns `session_token` when `X-Vault-Client: extension` header is sent).
+- `POST /api/vault/unlock` — Constant-time `auth_key_hash` verification and JWT cookie issuance (returns `session_token` only for `X-Vault-Client: extension` requests).
 - `POST /api/vault/lock` — Clears JWT session cookie.
-- *(All routes below require JWT verification middleware)*
+- *(All routes below accept `HttpOnly` JWT cookie OR `Authorization: Bearer <token>`, with strict CORS restricted exclusively to `chrome-extension://`, `moz-extension://`, `safari-web-extension://`, and `extension://` origins; arbitrary web origins receive `403` on preflight.)*
 - `PUT /api/vault/settings` — Updates `vault_config.vault_title` (`1..60` characters).
 - `POST /api/vault/rotate` — Verifies `currentAuthKey`, ensures `items.length` matches DB row count (`COUNT_MISMATCH` guard), atomically updates `vault_config` + re-encrypted `credentials` via `db.batch()`, and re-issues JWT cookie.
 - `GET /api/credentials` — Returns all encrypted rows.

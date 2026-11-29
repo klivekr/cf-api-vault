@@ -96,11 +96,49 @@ MasterKey
 * **7개 언어 지원:** **영어(`en`, 기본값)**, **한국어(`ko`)**, **Español(`es`)**, **Deutsch(`de`)**, **Français(`fr`)**, **日本語(`ja`)**, **简体中文(`zh-CN`)**을 잠금 화면(초기 설정 전에도 가능)과 설정 페이지에서 즉시 바꿀 수 있습니다.
 * **Graphite Light / Dark 테마 (Unslop 정밀 UI):** 불필요한 그라디언트·글로우·블러를 배제하고 1px 헤어라인, `IBM Plex Sans` + `Pretendard` + `JetBrains Mono`(`tabular-nums`), 첫 페인트 전 FOUC 방지 스크립트로 선명한 화면을 제공합니다. 잠금 화면, 상단 바, 설정 또는 단축키 `T`로 즉시 전환됩니다.
 
-### 5. 데이터 백업, 복원 & 브라우저 통합 마이그레이션 (`설정` → `데이터 및 백업`)
+### 5. 데이터 백업, 복원 & 전 브라우저 통합 마이그레이션 (`설정` → `데이터 및 백업`)
 * **암호화 JSON 백업 및 복원:** 암호문 상태 그대로 백업 파일(`.json`)을 다운로드하고 D1 배치 업서트(`ON CONFLICT(id) DO UPDATE`)로 안전하게 복원합니다.
-* **브라우저 비밀번호 백업/복구 (`.csv`):** **Chrome · Edge · Brave · Firefox**에서 내보낸 비밀번호 CSV(`name, url, username, password, note`)를 암호화 저장하고, 필요 시 브라우저가 다시 읽을 수 있는 호환 CSV로 내보내 복구할 수 있습니다.
-* **브라우저 즐겨찾기 백업/복구 (`bookmarks.html`):** **Chrome · Edge · Brave · Firefox · Safari** 표준 `bookmarks.html`을 불러와 **폴더 단위로 묶어 링크 노트(`#bookmark`)로 암호화 보관**하며, 언제든 폴더 구조가 보존된 `bookmarks.html`로 내보내 모든 브라우저에 복원합니다.
+* **브라우저 비밀번호 백업/복구 (`.csv`):** **Chrome · Edge · Brave · 네이버 웨일 · 삼성 인터넷 · Vivaldi · Opera · Arc · Firefox**에서 내보낸 비밀번호 CSV(`name, url, username, password, note`)를 암호화 저장하고, 필요 시 브라우저가 다시 읽을 수 있는 호환 CSV로 내보내 복구할 수 있습니다.
+* **브라우저 즐겨찾기 백업/복구 (`bookmarks.html`):** **Chrome · Edge · Brave · Firefox · Safari · 네이버 웨일 · 삼성 인터넷 · Vivaldi · Opera · Arc** 표준 `bookmarks.html`을 불러와 **폴더 단위로 묶어 링크 노트(`#bookmark`)로 암호화 보관**하며, 언제든 폴더 구조가 보존된 `bookmarks.html`로 내보내 모든 브라우저에 복원합니다.
 * **스마트 마크다운(`.md`) 가져오기 및 내보내기:** **`자동 판별` / `전체 자격증명` / `전체 보안 메모`** 파싱과 개별 배지 토글로 `.md` 문서를 일괄 이관하거나 표준 `.md` 파일로 내보냅니다.
+
+---
+
+## 🧩 하이브리드 브라우저 Auto-Fill 확장앱 (`extension/`)
+
+외부 패키지 의존성이 전혀 없는(Zero-Dependency) 순수 Web Crypto 기반 Manifest V3 확장앱입니다. **Chrome · Brave · Edge · 네이버 웨일 · 삼성 인터넷(Windows PC) · Vivaldi · Opera · Arc** 및 **Firefox**(`manifest.firefox.json`)를 지원합니다.
+
+### 주요 브라우저별 지원 현황 (비밀번호 · 즐겨찾기 · 확장앱)
+
+| 브라우저 | 암호 `.csv` 백업·복구 | 즐겨찾기 `.html` 백업·복구 | Auto-Fill 확장앱 (`extension/`) |
+| :--- | :---: | :---: | :---: |
+| **Chrome · Brave · Arc · Vivaldi · Opera** | ✅ 지원 | ✅ 지원 | ✅ 압축해제 로드 / 스토어 (MV3) |
+| **Microsoft Edge** | ✅ 지원 | ✅ 지원 | ✅ 압축해제 로드 / Edge Add-ons |
+| **네이버 웨일 (Naver Whale)** | ✅ 지원 | ✅ 지원 | ✅ 압축해제 로드 / 웨일 스토어 |
+| **삼성 인터넷 (Windows PC)** | ✅ 지원 | ✅ 지원 | ✅ Chromium MV3 호환 지원 |
+| **삼성 인터넷 (Android 모바일)** | ✅ 내보내기·가져오기 | ✅ 북마크 HTML 지원 | ⚠️ 모바일 앱은 데스크톱 MV3 미지원 (웹 금고 원클릭 복사 권장) |
+| **Mozilla Firefox** | ✅ 지원 | ✅ 지원 | ✅ `manifest.firefox.json` (`about:debugging`) |
+| **Apple Safari** | — | ✅ 지원 | — (웹 금고 및 북마크 HTML 활용) |
+
+### 보안과 안정성을 최우선으로 설계한 5가지 방어 원칙
+* **최소 권한 `activeTab` 기본 동작:** 평소 웹서핑 중인 사이트에는 **스크립트를 단 1바이트도 주입하지 않습니다.** 사용자가 로그인 창 앞에서 **`채우기`** 클릭 또는 단축키(`Ctrl+Shift+L` / `⌘⇧L`)를 누른 **현재 탭 1개에 대해서만, 그 순간에만** 실행되어 타 사이트 화면 깨짐·DOM 탈취 위험이 0에 가깝습니다.
+* **선택적 인라인 자동 아이콘 (`optional_host_permissions`):** 입력창 옆 `🔐` 아이콘을 원할 때만 확장앱 설정에서 스위치를 켜 `https://*/*` 런타임 권한을 부여하고, 끄면 즉시 권한을 회수합니다.
+* **메모리 전용 격리 세션 (`chrome.storage.session`):** `TRUSTED_CONTEXTS` 접근 제어로 웹페이지 스크립트의 접근을 원천 차단하며, 15분 무활동 알람(`chrome.alarms`), 잠금 버튼, 브라우저 종료 시 즉시 파기됩니다.
+* **엄격한 피싱 차단 · 최상위 프레임 잠금:** `evil-github.com` 같은 유사 도메인을 철저히 차단하고(`new URL()` 호스트 검증), 제3자 숨겨진 `<iframe>`을 배제하며(`frameIds: [0]`), 비암호화 `http://`(localhost 제외)에서는 자동 채우기를 차단합니다. 또한 전체 금고가 아닌 사용자가 선택한 딱 1건만 페이지에 전달합니다.
+* **공급망 무의존성 & 엄격한 서버 CORS:** 외부 npm 패키지 **0개**, 난독화·`eval`·원격 코드 로딩 **0%**, 그리고 금고 서버 API도 일반 웹사이트(`https://*`)의 CORS는 `403` 차단하고 오직 확장앱 오리진(`chrome-extension://`, `moz-extension://`)만 허용합니다.
+
+### 브라우저별 설치 및 사용 방법
+1. [`cf-vault-extension.zip`](https://cfvault.klive.kr/downloads/cf-vault-extension.zip)을 내려받아 압축을 풀거나, 이 저장소를 클론해 `extension/` 폴더를 준비합니다.
+2. 사용 중인 브라우저의 확장 프로그램 관리 창에서 **개발자 모드**를 켠 뒤 **`압축해제된 확장 프로그램을 로드합니다`** 로 `extension/` 폴더를 선택합니다:
+   * **Chrome:** `chrome://extensions`
+   * **Edge:** `edge://extensions`
+   * **Brave:** `brave://extensions`
+   * **네이버 웨일:** `whale://extensions`
+   * **Vivaldi · Opera · Arc · 삼성 인터넷(PC):** `chrome://extensions` 또는 `opera://extensions`
+   * **Firefox:** `manifest.firefox.json` 내용을 `manifest.json`으로 복사한 뒤 `about:debugging#/runtime/this-firefox` → **임시 부가 기능 로드** → `manifest.json` 선택
+3. **연결 및 사용:**
+   * 확장앱 아이콘 클릭 → 내 금고 주소(`https://my-vault.pages.dev` 등) 입력 및 **해당 금고 도메인 1개에 대한 권한만 허용** → 마스터 패스워드로 잠금 해제
+   * 저장해 둔 사이트 로그인 화면에서 **`Ctrl+Shift+L` (`⌘⇧L`)** 또는 팝업의 **`채우기`** 클릭 *(원하면 확장앱 설정에서 **입력창 자동 아이콘** 켜기 가능)*
 
 ### 6. 키보드 단축키
 
@@ -189,6 +227,7 @@ SPEC.ko.md를 읽고 지시된 대로 구축 및 배포까지 완료해 줘.
 │   ├── showcase-settings-ko.png     # 전용 설정 + 잠금 화면 쇼케이스
 │   ├── showcase-*-en.png            # 영문 쇼케이스 배너
 │   └── screenshots/{en,ko}/         # 웹페이지·문서 재활용용 개별 원본 스크린샷 (01~09)
+├── extension/                       # 무의존성 하이브리드 MV3 Auto-Fill 확장앱 (Chrome·Edge·Brave·Whale·Firefox)
 ├── .env.sample                      # Cloudflare 환경변수 설정 템플릿 (영문)
 ├── .env.sample.ko                   # Cloudflare 환경변수 설정 템플릿 (한국어)
 ├── .gitignore                       # 민감 파일(.env, .dev.vars 등) 및 빌드 산출물 제외 설정
