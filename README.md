@@ -57,6 +57,8 @@ MasterKey
 ### 1. Specialized for Both Developer Credentials & Secure Notes
 Switch seamlessly between **Credentials** and **Secure Notes** inside one unified **`[New item]`** 3-tab modal (`Credential` | `Secure note` | `Import Markdown`)—or convert an item's type anytime during edits.
 
+![Credentials and Secure Notes Workspace](./assets/showcase-workspace-en.png)
+
 * **For Developer Credentials (API Keys, SSH, SSL, CLI):**
   * **Dynamic Fields + Masking + Multiline:** Add unlimited custom key-value fields with independent **Secret (`•••`)** and **Multiline (`\n`-preserving)** toggles.
   * **Drag-and-Drop & Button Reordering:** Reorder fields smoothly with drag handles (`GripVertical`) or `↑` / `↓` buttons.
@@ -79,12 +81,18 @@ Switch seamlessly between **Credentials** and **Secure Notes** inside one unifie
 * **Clickable Home Header & Editable Vault Name:** Click **`[ShieldCheck + Vault Name]`** in the sidebar to jump home anytime. Rename your Vault Title in **Settings → General**—persisted in D1 (`vault_config.vault_title`) and reflected live across the sidebar, lock screen, and browser tab title.
 
 ### 3. `0ms` Search, Sorting, Sticky List View & Mobile Polish
+
+![List Detail View and Unified 3-Tab Editor](./assets/showcase-editor-en.png)
+
 * **`0ms` Client-Side Multi-Keyword Search:** After unlock, searches run locally in decrypted memory across groups, titles, tags, URLs, field labels/values, checklists, links, snippets, and memos with highlighted matches—never exposing masked secrets until revealed.
 * **5 Sort Modes (Saved Automatically):** Sort by `Default (Favorites)`, `Recently updated`, `Recently created`, `Name (A-Z)`, or `Expiring soonest`.
 * **Sticky Table Headers, Full Timestamps & Detail Modal:** Desktop List view keeps column headers (`<thead>`) pinned during scroll, prints full single-line `YYYY-MM-DD HH:mm` timestamps for both `Created` and `Updated`, and opens a clean **Item Detail Modal** when you click any row.
 * **Responsive Mobile Experience:** Automatically adapts with a drawer sidebar (`< lg`), compact touch-friendly mobile cards (`md:hidden`) in List view, and fullscreen bottom-sheet modals (`< sm`).
 
 ### 4. Built-In 7-Language i18n & Graphite Light / Dark Themes
+
+![Settings Page and Zero-Knowledge Lock Screen](./assets/showcase-settings-en.png)
+
 * **7 Languages Out of the Box:** Switch anytime between **English (`en`, default)**, **한국어 (`ko`)**, **Español (`es`)**, **Deutsch (`de`)**, **Français (`fr`)**, **日本語 (`ja`)**, and **简体中文 (`zh-CN`)** on the **Lock Screen** (before setup/unlock) or in **Settings**.
 * **Graphite Dual Theme (Unslop Precision UI):** Clean 1px hairline hierarchy, `IBM Plex Sans` + `Pretendard` + `JetBrains Mono` (`tabular-nums`), zero noisy gradients or blurs, and a pre-paint `<head>` script for flicker-free Dark / Light loading. Toggle from the Lock Screen, Top Bar, Settings, or via keyboard.
 
@@ -173,14 +181,20 @@ Open your live URL (`https://<your-project>.pages.dev` or your custom domain), p
 
 ```text
 ├── assets/
-│   └── preview.png      # UI preview screenshot
-├── .env.sample          # Cloudflare environment variables template (English)
-├── .env.sample.ko       # Cloudflare environment variables template (Korean)
-├── .gitignore           # Git ignore rules protecting .env, .dev.vars, and build artifacts
-├── README.md            # English documentation
-├── README.ko.md         # Korean documentation
-├── SPEC.md              # Autonomous AI agent build specification (English)
-└── SPEC.ko.md           # Autonomous AI agent build specification (Korean)
+│   ├── preview.png                  # English hero composite (Home + Mobile)
+│   ├── preview-ko.png               # Korean hero composite (Home + Mobile)
+│   ├── showcase-workspace-en.png    # Light Credentials + Dark Secure Notes showcase
+│   ├── showcase-editor-en.png       # List Detail + Unified 3-Tab Editor showcase
+│   ├── showcase-settings-en.png     # Settings + Lock Screen showcase
+│   ├── showcase-*-ko.png            # Korean showcase banners
+│   └── screenshots/{en,ko}/         # Clean standalone UI screens (01–09) for web/docs reuse
+├── .env.sample                      # Cloudflare environment variables template (English)
+├── .env.sample.ko                   # Cloudflare environment variables template (Korean)
+├── .gitignore                       # Git ignore rules protecting .env, .dev.vars, and build artifacts
+├── README.md                        # English documentation
+├── README.ko.md                     # Korean documentation
+├── SPEC.md                          # Autonomous AI agent build specification (English)
+└── SPEC.ko.md                       # Autonomous AI agent build specification (Korean)
 ```
 
 ## 📄 License
