@@ -239,6 +239,10 @@ Open your live URL (`https://<your-project>.pages.dev` or your custom domain), p
 └── SPEC.ko.md                       # Autonomous AI agent build specification (Korean)
 ```
 
+## 🐛 Bug Reports & Feedback
+
+Found an issue or want to suggest an improvement? Open a structured report via [GitHub Issue Templates](https://github.com/klivekr/cf-vault/issues/new/choose). *(Never include your Master Password, `.env` secrets, JWTs, or decrypted backups in public issues.)*
+
 ## 📄 License
 
 MIT License

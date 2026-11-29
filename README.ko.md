@@ -239,6 +239,10 @@ SPEC.ko.md를 읽고 지시된 대로 구축 및 배포까지 완료해 줘.
 └── SPEC.ko.md                       # AI 에이전트 자율 구현 및 배포 명세서 (한국어)
 ```
 
+## 🐛 오류 제보 및 개선 요청
+
+사용 중 버그를 발견하거나 기능을 제안하고 싶다면 [GitHub 이슈 제보 양식](https://github.com/klivekr/cf-vault/issues/new/choose)으로 접수해 주세요. *(공개 이슈에는 마스터 패스워드, `.env` 키, JWT, 복호화된 백업 데이터를 절대 포함하지 마세요.)*
+
 ## 📄 License
 
 MIT License

@@ -1,0 +1,32 @@
+name: "✨ Feature Request / 기능 제안"
+description: "Suggest an enhancement, new browser workflow, or UI improvement (새로운 기능이나 개선 아이디어 제안)"
+title: "[Feature]: "
+labels: ["enhancement", "triage"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: "Target Area / 적용 영역"
+      options:
+        - "Browser Extension (Auto-Fill 확장앱)"
+        - "Web Vault App (웹 금고)"
+        - "Backup / Sync / Import-Export (백업·동기화)"
+        - "Deployment / CLI / Docs"
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: "Problem or Need / 해결하고 싶은 불편함"
+      placeholder: "현재 사용 중 불편한 점이나 필요한 이유를 적어주세요."
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: "Proposed Idea / 제안하는 동작 방식"
+      placeholder: "원하시는 UI나 동작 방식을 자유롭게 적어주세요."
+    validations:
+      required: true
