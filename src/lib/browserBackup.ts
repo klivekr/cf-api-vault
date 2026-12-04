@@ -128,8 +128,8 @@ export function parseBrowserPasswordsCsv(csvText: string): CredentialFormInput[]
 
     const host = safeHostname(rawUrl);
     const serviceUrl = normalizeHttpUrl(rawUrl);
-    const groupName = rawName || host || 'Browser Logins';
-    const itemTitle = username ? `${groupName} (${username})` : groupName;
+    const siteLabel = rawName || host || 'Website';
+    const itemTitle = username ? `${siteLabel} (${username})` : siteLabel;
 
     const fields: CredentialField[] = [];
     if (username) {
@@ -154,9 +154,10 @@ export function parseBrowserPasswordsCsv(csvText: string): CredentialFormInput[]
     const memoParts = [rawNote, realm ? `HTTP Realm: ${realm}` : ''].filter(Boolean);
 
     items.push({
-      service_name: groupName,
+      service_name: 'Browser Logins',
       service_url: serviceUrl,
-      account_label: 'default',
+      category: 'Browser',
+      account_label: host || siteLabel,
       title: itemTitle,
       expires_at: '',
       is_favorite: false,
@@ -209,8 +210,15 @@ export function exportBrowserPasswordsCsv(credentials: DecryptedCredential[]): n
 
     if (!isBrowserLogin || (!username && !password)) continue;
 
+    const exportName =
+      item.account_label && item.account_label !== 'default'
+        ? item.account_label
+        : item.service_name === 'Browser Logins'
+          ? item.title
+          : item.service_name || item.title;
+
     loginRows.push([
-      item.service_name || item.title,
+      exportName,
       url,
       username,
       password,
@@ -240,7 +248,7 @@ export function parseBrowserBookmarksHtml(htmlText: string): CredentialFormInput
   const rootDl = doc.querySelector('dl');
   if (!rootDl) return [];
 
-  const folderEntries: Array<{ folderPath: string; links: NoteLink[] }> = [];
+  const mergedFolders = new Map<string, NoteLink[]>();
 
   const walkDl = (dlEl: Element, pathParts: string[]) => {
     const directLinks: NoteLink[] = [];
@@ -277,20 +285,22 @@ export function parseBrowserBookmarksHtml(htmlText: string): CredentialFormInput
     }
 
     if (directLinks.length > 0) {
-      folderEntries.push({
-        folderPath: pathParts.length > 0 ? pathParts.join(' / ') : 'Bookmarks Bar',
-        links: directLinks,
-      });
+      // Collapse folders deeper than 2 levels into their top section to prevent clutter
+      const collapsedPath =
+        pathParts.length > 0 ? pathParts.slice(0, 2).join(' / ') : 'Bookmarks Bar';
+      const existing = mergedFolders.get(collapsedPath) ?? [];
+      mergedFolders.set(collapsedPath, [...existing, ...directLinks]);
     }
   };
 
   walkDl(rootDl, []);
 
-  return folderEntries.map((folder) => ({
+  return Array.from(mergedFolders.entries()).map(([folderPath, links]) => ({
     service_name: 'Bookmarks',
-    service_url: folder.links[0]?.url ?? '',
+    service_url: links[0]?.url ?? '',
+    category: 'Bookmarks',
     account_label: 'default',
-    title: folder.folderPath,
+    title: folderPath,
     expires_at: '',
     is_favorite: false,
     payload: {
@@ -298,10 +308,10 @@ export function parseBrowserBookmarksHtml(htmlText: string): CredentialFormInput
       tags: ['bookmark'],
       fields: [],
       checklists: [],
-      links: folder.links,
+      links,
       snippet: '',
       snippetIsSecret: false,
-      memo: `${folder.links.length} bookmarks imported`,
+      memo: `${links.length} bookmarks imported`,
       memoIsSecret: false,
     },
   }));

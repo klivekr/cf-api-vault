@@ -48,6 +48,7 @@ interface VaultContextValue {
   refreshCredentials: () => Promise<void>;
   saveCredential: (input: CredentialFormInput) => Promise<DecryptedCredential>;
   deleteCredential: (id: string) => Promise<void>;
+  deleteCredentialsByIds: (ids: string[]) => Promise<number>;
   toggleFavorite: (id: string) => Promise<void>;
   toggleChecklistItem: (credentialId: string, checklistId: string) => Promise<void>;
   bulkImportCredentials: (items: CredentialFormInput[]) => Promise<number>;
@@ -372,7 +373,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const body = {
         service_name: input.service_name.trim(),
         service_url: input.service_url.trim() || null,
-        category: cleanPayload.entryType === 'note' ? 'Note' : 'Credential',
+        category: input.category?.trim() || (cleanPayload.entryType === 'note' ? 'Note' : 'Credential'),
         account_label: input.account_label.trim() || 'default',
         title: input.title.trim(),
         encrypted_payload,
@@ -435,6 +436,25 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setCredentials((prev) => prev.filter((c) => c.id !== id));
       } catch (err) {
         handleApiError(err);
+      }
+    },
+    [handleApiError]
+  );
+
+  const deleteCredentialsByIds = useCallback(
+    async (ids: string[]): Promise<number> => {
+      if (ids.length === 0) return 0;
+      const idSet = new Set(ids);
+      try {
+        const res = await apiJson<{ ok: boolean; deleted: number }>('/api/credentials/bulk-delete', {
+          method: 'POST',
+          body: JSON.stringify({ ids }),
+        });
+        setRawRecords((prev) => prev.filter((r) => !idSet.has(r.id)));
+        setCredentials((prev) => prev.filter((c) => !idSet.has(c.id)));
+        return res.deleted;
+      } catch (err) {
+        return handleApiError(err);
       }
     },
     [handleApiError]
@@ -518,7 +538,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             id: item.id,
             service_name: item.service_name.trim(),
             service_url: item.service_url.trim() || null,
-            category: cleanPayload.entryType === 'note' ? 'Note' : 'Credential',
+            category: item.category?.trim() || (cleanPayload.entryType === 'note' ? 'Note' : 'Credential'),
             account_label: item.account_label.trim() || 'default',
             title: item.title.trim(),
             encrypted_payload,
@@ -678,6 +698,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         refreshCredentials,
         saveCredential,
         deleteCredential,
+        deleteCredentialsByIds,
         toggleFavorite,
         toggleChecklistItem,
         bulkImportCredentials,

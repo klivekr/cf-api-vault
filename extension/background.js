@@ -550,10 +550,10 @@ async function commitPendingSave() {
         'X-Vault-Client': 'extension',
       },
       body: JSON.stringify({
-        service_name: cand.serviceName || cand.host,
+        service_name: 'Browser Logins',
         service_url: cand.origin,
         category: 'Browser',
-        account_label: 'default',
+        account_label: cand.host || 'default',
         title: cand.title || cand.host,
         encrypted_payload: cipher,
         iv,
@@ -579,7 +579,7 @@ async function syncBookmarksToVault() {
   if (!hasPerm) return { ok: false, error: 'BOOKMARKS_PERMISSION_REQUIRED' };
 
   const tree = await chrome.bookmarks.getTree();
-  const folderEntries = [];
+  const mergedFolders = new Map();
 
   const walk = (nodes, pathParts) => {
     const directLinks = [];
@@ -596,13 +596,19 @@ async function syncBookmarksToVault() {
       }
     }
     if (directLinks.length > 0) {
-      folderEntries.push({
-        folderPath: pathParts.length > 0 ? pathParts.join(' / ') : 'Bookmarks Bar',
-        links: directLinks,
-      });
+      // Collapse folders deeper than 2 levels so bookmarks stay grouped cleanly
+      const collapsedPath =
+        pathParts.length > 0 ? pathParts.slice(0, 2).join(' / ') : 'Bookmarks Bar';
+      const existing = mergedFolders.get(collapsedPath) || [];
+      mergedFolders.set(collapsedPath, [...existing, ...directLinks]);
     }
   };
   walk(tree, []);
+
+  const folderEntries = Array.from(mergedFolders.entries()).map(([folderPath, links]) => ({
+    folderPath,
+    links,
+  }));
 
   if (folderEntries.length === 0) {
     return { ok: true, foldersAdded: 0, foldersUpdated: 0, totalLinks: 0 };
@@ -768,10 +774,10 @@ async function importCsvItems(items) {
     };
     const { cipher, iv } = await encryptPayload(encKey, payload);
     bulkItems.push({
-      service_name: row.service_name || host || 'Browser Logins',
+      service_name: 'Browser Logins',
       service_url: row.service_url || '',
       category: 'Browser',
-      account_label: 'default',
+      account_label: host || row.service_name || 'default',
       title: row.title || host || 'Login',
       encrypted_payload: cipher,
       iv,
@@ -920,8 +926,14 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           if (!isBrowserLoginItem(item)) continue;
           const { username, password } = extractLoginFields(item);
           if (!username && !password) continue;
+          const exportName =
+            item.account_label && item.account_label !== 'default'
+              ? item.account_label
+              : item.service_name === 'Browser Logins'
+                ? item.title
+                : item.service_name || item.title;
           rows.push([
-            item.service_name || item.title,
+            exportName,
             item.service_url || '',
             username,
             password,

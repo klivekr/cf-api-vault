@@ -67,6 +67,7 @@ export interface CredentialFormInput {
   id?: string;
   service_name: string;
   service_url: string;
+  category?: string;
   account_label: string;
   title: string;
   expires_at: string;
@@ -74,7 +75,15 @@ export interface CredentialFormInput {
   payload: CredentialPayload;
 }
 
-export type SmartFilter = 'home' | 'all' | 'credentials' | 'notes' | 'favorites' | 'expiring';
+export type SmartFilter =
+  | 'home'
+  | 'all'
+  | 'credentials'
+  | 'logins'
+  | 'notes'
+  | 'bookmarks'
+  | 'favorites'
+  | 'expiring';
 export type ViewMode = 'grouped' | 'compact';
 export type SortOption = 'default' | 'updated_desc' | 'created_desc' | 'name_asc' | 'expires_asc';
 export type MdImportMode = 'auto' | 'credential' | 'note';

@@ -2,8 +2,10 @@ import React from 'react';
 import {
   AlertTriangle,
   ArrowRight,
+  Bookmark,
   ExternalLink,
   FileUp,
+  Globe,
   KeyRound,
   Layers,
   Plus,
@@ -11,6 +13,7 @@ import {
   StickyNote,
 } from 'lucide-react';
 import { useI18n } from '../context/I18nContext';
+import { isGroupDirectoryItem } from '../lib/classifier';
 import { formatTimestamp, parseUtcTimestamp } from '../lib/formatter';
 import type { DecryptedCredential, SmartFilter } from '../types';
 import { CredentialCard } from './CredentialCard';
@@ -20,7 +23,9 @@ interface HomeOverviewProps {
   credentials: DecryptedCredential[];
   totalCount: number;
   credentialCount: number;
+  browserLoginCount: number;
   noteCount: number;
+  bookmarkCount: number;
   favoriteCount: number;
   expiringCount: number;
   onSelectSmartFilter: (filter: SmartFilter) => void;
@@ -64,7 +69,9 @@ export const HomeOverview: React.FC<HomeOverviewProps> = ({
   credentials,
   totalCount,
   credentialCount,
+  browserLoginCount,
   noteCount,
+  bookmarkCount,
   favoriteCount,
   expiringCount,
   onSelectSmartFilter,
@@ -94,6 +101,7 @@ export const HomeOverview: React.FC<HomeOverviewProps> = ({
     >();
 
     for (const item of credentials) {
+      if (!isGroupDirectoryItem(item)) continue;
       const key = item.service_name;
       const existing = map.get(key);
       const isNote = item.payload.entryType === 'note';
@@ -143,10 +151,22 @@ export const HomeOverview: React.FC<HomeOverviewProps> = ({
       icon: <KeyRound className="h-4 w-4 text-vault-accent" strokeWidth={1.5} />,
     },
     {
+      label: t('statBrowserLogins'),
+      value: browserLoginCount,
+      filter: 'logins',
+      icon: <Globe className="h-4 w-4 text-vault-accent" strokeWidth={1.5} />,
+    },
+    {
       label: t('statNotes'),
       value: noteCount,
       filter: 'notes',
       icon: <StickyNote className="h-4 w-4 text-vault-secondary" strokeWidth={1.5} />,
+    },
+    {
+      label: t('statBookmarks'),
+      value: bookmarkCount,
+      filter: 'bookmarks',
+      icon: <Bookmark className="h-4 w-4 text-vault-secondary" strokeWidth={1.5} />,
     },
     {
       label: t('statFavorites'),
@@ -231,7 +251,7 @@ export const HomeOverview: React.FC<HomeOverviewProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 lg:col-span-7">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:col-span-7">
           {tiles.map((tile) => (
             <button
               key={tile.filter}

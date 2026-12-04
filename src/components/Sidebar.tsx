@@ -1,7 +1,9 @@
 import React from 'react';
 import {
   AlertTriangle,
+  Bookmark,
   Folder,
+  Globe,
   Hash,
   Home,
   KeyRound,
@@ -25,7 +27,9 @@ interface SidebarProps {
   activePage: 'vault' | 'settings';
   totalCount: number;
   credentialCount: number;
+  browserLoginCount: number;
   noteCount: number;
+  bookmarkCount: number;
   favoriteCount: number;
   expiringCount: number;
   groups: GroupCount[];
@@ -54,7 +58,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
   activePage,
   totalCount,
   credentialCount,
+  browserLoginCount,
   noteCount,
+  bookmarkCount,
   favoriteCount,
   expiringCount,
   groups,
@@ -197,6 +203,32 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               onClick={() => {
+                onSelectSmartFilter('logins');
+                onSelectGroup(null);
+              }}
+              className={navBtnClass(isVaultView && smartFilter === 'logins')}
+            >
+              <span className="flex items-center gap-2">
+                <span className="flex w-4 justify-center">
+                  <Globe
+                    className={`h-4 w-4 ${
+                      isVaultView && smartFilter === 'logins'
+                        ? 'text-vault-accent'
+                        : 'text-vault-muted'
+                    }`}
+                    strokeWidth={1.5}
+                  />
+                </span>
+                <span>{t('navBrowserLogins')}</span>
+              </span>
+              <span className="font-mono text-xs tabular-nums text-vault-muted">
+                {browserLoginCount}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
                 onSelectSmartFilter('notes');
                 onSelectGroup(null);
               }}
@@ -216,6 +248,32 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <span>{t('navNotes')}</span>
               </span>
               <span className="font-mono text-xs tabular-nums text-vault-muted">{noteCount}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                onSelectSmartFilter('bookmarks');
+                onSelectGroup(null);
+              }}
+              className={navBtnClass(isVaultView && smartFilter === 'bookmarks')}
+            >
+              <span className="flex items-center gap-2">
+                <span className="flex w-4 justify-center">
+                  <Bookmark
+                    className={`h-4 w-4 ${
+                      isVaultView && smartFilter === 'bookmarks'
+                        ? 'text-vault-accent'
+                        : 'text-vault-muted'
+                    }`}
+                    strokeWidth={1.5}
+                  />
+                </span>
+                <span>{t('navBookmarks')}</span>
+              </span>
+              <span className="font-mono text-xs tabular-nums text-vault-muted">
+                {bookmarkCount}
+              </span>
             </button>
 
             <button

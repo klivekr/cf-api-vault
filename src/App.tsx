@@ -14,6 +14,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { CredentialCard } from './components/CredentialCard';
 import { CredentialModal, type ModalTab } from './components/CredentialModal';
 import { HighlightText } from './components/HighlightText';
 import { HomeOverview } from './components/HomeOverview';
@@ -26,6 +27,14 @@ import { Sidebar } from './components/Sidebar';
 import { I18nProvider, useI18n } from './context/I18nContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { VaultProvider, useVault } from './context/VaultContext';
+import {
+  isApiCredentialItem,
+  isBookmarkItem,
+  isBrowserLoginItem,
+  isGroupDirectoryItem,
+  isSecureNoteItem,
+  SYSTEM_CLASSIFIER_TAGS,
+} from './lib/classifier';
 import {
   findBearerToken,
   formatTimestamp,
@@ -141,12 +150,22 @@ const VaultWorkspace: React.FC = () => {
   );
 
   const credentialCount = useMemo(
-    () => credentials.filter((c) => (c.payload.entryType ?? 'credential') === 'credential').length,
+    () => credentials.filter(isApiCredentialItem).length,
+    [credentials]
+  );
+
+  const browserLoginCount = useMemo(
+    () => credentials.filter(isBrowserLoginItem).length,
     [credentials]
   );
 
   const noteCount = useMemo(
-    () => credentials.filter((c) => c.payload.entryType === 'note').length,
+    () => credentials.filter(isSecureNoteItem).length,
+    [credentials]
+  );
+
+  const bookmarkCount = useMemo(
+    () => credentials.filter(isBookmarkItem).length,
     [credentials]
   );
 
@@ -167,6 +186,7 @@ const VaultWorkspace: React.FC = () => {
   const groupsList = useMemo(() => {
     const map = new Map<string, number>();
     for (const item of credentials) {
+      if (!isGroupDirectoryItem(item)) continue;
       map.set(item.service_name, (map.get(item.service_name) ?? 0) + 1);
     }
     return Array.from(map.entries())
@@ -178,6 +198,7 @@ const VaultWorkspace: React.FC = () => {
     const map = new Map<string, number>();
     for (const item of credentials) {
       for (const tag of item.payload.tags ?? []) {
+        if (SYSTEM_CLASSIFIER_TAGS.has(tag.toLowerCase())) continue;
         map.set(tag, (map.get(tag) ?? 0) + 1);
       }
     }
@@ -188,9 +209,10 @@ const VaultWorkspace: React.FC = () => {
 
   const filteredAndSortedCredentials = useMemo(() => {
     const filtered = credentials.filter((item) => {
-      const itemType = item.payload.entryType ?? 'credential';
-      if (smartFilter === 'credentials' && itemType !== 'credential') return false;
-      if (smartFilter === 'notes' && itemType !== 'note') return false;
+      if (smartFilter === 'credentials' && !isApiCredentialItem(item)) return false;
+      if (smartFilter === 'logins' && !isBrowserLoginItem(item)) return false;
+      if (smartFilter === 'notes' && !isSecureNoteItem(item)) return false;
+      if (smartFilter === 'bookmarks' && !isBookmarkItem(item)) return false;
       if (smartFilter === 'favorites' && !item.is_favorite) return false;
       if (smartFilter === 'expiring') {
         const days = getDaysUntilExpiry(item.expires_at);
@@ -423,7 +445,9 @@ const VaultWorkspace: React.FC = () => {
     activePage,
     totalCount: credentials.length,
     credentialCount,
+    browserLoginCount,
     noteCount,
+    bookmarkCount,
     favoriteCount,
     expiringCount,
     groups: groupsList,
@@ -460,7 +484,9 @@ const VaultWorkspace: React.FC = () => {
     home: t('navHome'),
     all: t('navAll'),
     credentials: t('navCredentials'),
+    logins: t('navBrowserLogins'),
     notes: t('navNotes'),
+    bookmarks: t('navBookmarks'),
     favorites: t('navFavorites'),
     expiring: t('navExpiring'),
   };
@@ -819,7 +845,9 @@ const VaultWorkspace: React.FC = () => {
                     credentials={credentials}
                     totalCount={credentials.length}
                     credentialCount={credentialCount}
+                    browserLoginCount={browserLoginCount}
                     noteCount={noteCount}
+                    bookmarkCount={bookmarkCount}
                     favoriteCount={favoriteCount}
                     expiringCount={expiringCount}
                     onSelectSmartFilter={(f) => setSmartFilter(f)}
@@ -832,6 +860,22 @@ const VaultWorkspace: React.FC = () => {
                     onToggleFavorite={(id) => void toggleFavorite(id)}
                     onToggleChecklist={(credId, chkId) => void toggleChecklistItem(credId, chkId)}
                   />
+                ) : viewMode === 'grouped' &&
+                  (smartFilter === 'logins' || smartFilter === 'bookmarks') ? (
+                  <div className="animate-vault-enter grid grid-cols-1 gap-4 xl:grid-cols-2">
+                    {filteredAndSortedCredentials.map((item) => (
+                      <CredentialCard
+                        key={item.id}
+                        item={item}
+                        searchTerms={searchTerms}
+                        onEdit={openEditModal}
+                        onDuplicate={openDuplicateModal}
+                        onDelete={(target) => setDeleteTarget(target)}
+                        onToggleFavorite={(id) => void toggleFavorite(id)}
+                        onToggleChecklist={(credId, chkId) => void toggleChecklistItem(credId, chkId)}
+                      />
+                    ))}
+                  </div>
                 ) : viewMode === 'grouped' ? (
                   <div className="animate-vault-enter space-y-6">
                     {groupedServices.map(([svcName, items]) => (

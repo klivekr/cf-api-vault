@@ -13,12 +13,14 @@ import {
   Moon,
   ShieldCheck,
   Sun,
+  Trash2,
   Type,
   Upload,
 } from 'lucide-react';
 import { useI18n } from '../context/I18nContext';
 import { useTheme } from '../context/ThemeContext';
 import { useVault } from '../context/VaultContext';
+import { isBookmarkItem, isBrowserLoginItem } from '../lib/classifier';
 import {
   exportBrowserBookmarksHtml,
   exportBrowserPasswordsCsv,
@@ -48,6 +50,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     autoClearClipboard,
     setAutoClearClipboard,
     updateVaultTitle,
+    deleteCredentialsByIds,
     restoreEncryptedBackup,
     rotateMasterPassword,
   } = useVault();
@@ -388,6 +391,50 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 {t('bookmarksExportTitle')}
               </div>
               <div className="text-xs text-vault-muted">{t('bookmarksExportDesc')}</div>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={async () => {
+              const targets = credentials.filter(isBrowserLoginItem).map((c) => c.id);
+              if (targets.length === 0) {
+                onToast(t('toastCsvEmpty'));
+                return;
+              }
+              if (!window.confirm(t('clearLoginsConfirm'))) return;
+              const deleted = await deleteCredentialsByIds(targets);
+              onToast(`${deleted} ${t('toastLoginsCleared')}`);
+            }}
+            className="flex h-11 items-center gap-3 rounded-xl border border-vault-hairline bg-vault-bg px-4 text-left transition-colors duration-150 ease-vault hover:bg-vault-negative/5"
+          >
+            <Trash2 className="h-4 w-4 shrink-0 text-vault-negative/80" strokeWidth={1.5} />
+            <div>
+              <div className="text-[13px] font-medium text-vault-text">{t('clearLoginsTitle')}</div>
+              <div className="text-xs text-vault-muted">{t('clearLoginsDesc')}</div>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={async () => {
+              const targets = credentials.filter(isBookmarkItem).map((c) => c.id);
+              if (targets.length === 0) {
+                onToast(t('toastBookmarksEmpty'));
+                return;
+              }
+              if (!window.confirm(t('clearBookmarksConfirm'))) return;
+              const deleted = await deleteCredentialsByIds(targets);
+              onToast(`${deleted} ${t('toastBookmarksCleared')}`);
+            }}
+            className="flex h-11 items-center gap-3 rounded-xl border border-vault-hairline bg-vault-bg px-4 text-left transition-colors duration-150 ease-vault hover:bg-vault-negative/5"
+          >
+            <Trash2 className="h-4 w-4 shrink-0 text-vault-negative/80" strokeWidth={1.5} />
+            <div>
+              <div className="text-[13px] font-medium text-vault-text">
+                {t('clearBookmarksTitle')}
+              </div>
+              <div className="text-xs text-vault-muted">{t('clearBookmarksDesc')}</div>
             </div>
           </button>
         </div>
