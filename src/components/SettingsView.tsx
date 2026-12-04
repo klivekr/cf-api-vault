@@ -601,7 +601,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <div className="mt-1 text-xs text-vault-secondary">{t('extensionDesc')}</div>
           </div>
           <a
-            href="https://cfvault.klive.kr/#extension"
+            href="https://github.com/klivekr/cf-vault#readme"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-vault-hairline bg-vault-card px-3 text-xs font-medium text-vault-text transition-colors duration-150 ease-vault hover:bg-vault-raised"

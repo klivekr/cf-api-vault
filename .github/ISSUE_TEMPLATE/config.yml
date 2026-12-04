@@ -1,7 +1,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: "📖 Official Guide & Browser Extension / 공식 가이드 및 확장앱 설치 안내"
-    url: "https://cfvault.klive.kr"
+    url: "https://github.com/klivekr/cf-vault#readme"
     about: "Setup guides, browser compatibility matrix, and extension ZIP download."
   - name: "🔒 Security Advisory Notice / 보안 취약점 제보 안내"
     url: "https://github.com/klivekr/cf-vault/security"

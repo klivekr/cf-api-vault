@@ -1,6 +1,6 @@
 # 🔐 cf-vault — Personal Security, Credentials & Notes Vault
 
-**English** | [한국어 (Korean)](./README.ko.md) | 🌐 [Showcase Site](https://cfvault.klive.kr)
+**English** | [한국어 (Korean)](./README.ko.md)
 
 **A Zero-Knowledge, 100% Free, Self-Hosted Security Vault for API Keys, Secure Notes, and Browser Backups powered by Cloudflare Pages + D1.**
 
@@ -130,7 +130,7 @@ Zero-dependency Manifest V3 companion extension supporting **Google Chrome, Brav
 * **Zero Supply-Chain Risk & Strict API CORS:** 100% pure browser ES modules with **0 external npm packages** (`eval` / remote code prohibited). Your Vault API only permits CORS from `chrome-extension://` / `moz-extension://` origins (`403` to arbitrary sites).
 
 ### How to Install & Use (`Load Unpacked`)
-1. Download [`cf-vault-extension.zip`](https://cfvault.klive.kr/downloads/cf-vault-extension.zip) (or clone this repo and use the `extension/` folder).
+1. Download [`cf-vault-extension.zip`](https://github.com/klivekr/cf-vault/raw/main/downloads/cf-vault-extension.zip) (or clone this repo and use the `extension/` folder).
 2. Open your browser's extension page and enable **Developer mode**:
    * **Chrome:** `chrome://extensions` → Developer mode ON → **Load unpacked** → select `extension/`
    * **Edge:** `edge://extensions` → Developer mode ON → **Load unpacked** → select `extension/`
@@ -230,6 +230,7 @@ Open your live URL (`https://<your-project>.pages.dev` or your custom domain), p
 │   ├── showcase-*-ko.png            # Korean showcase banners
 │   └── screenshots/{en,ko}/         # Clean standalone UI screens (01–09) for web/docs reuse
 ├── extension/                       # Zero-dependency hybrid MV3 Auto-Fill extension (Chrome/Edge/Brave/Whale/Samsung PC/Firefox)
+├── downloads/                       # Pre-packaged cf-vault-extension.zip ready for Load Unpacked
 ├── .env.sample                      # Cloudflare environment variables template (English)
 ├── .env.sample.ko                   # Cloudflare environment variables template (Korean)
 ├── .gitignore                       # Git ignore rules protecting .env, .dev.vars, and build artifacts

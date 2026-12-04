@@ -1,6 +1,6 @@
 # 🔐 cf-vault — 개인용 통합 보안 · 메모 · 브라우저 백업 금고
 
-[English](./README.md) | **한국어** | 🌐 [소개 웹사이트](https://cfvault.klive.kr)
+[English](./README.md) | **한국어**
 
 **Cloudflare Pages + D1 기반의 100% 무료 셀프호스팅 Zero-Knowledge 통합 보안 금고 · 암호화 메모 · 브라우저 백업 저장소입니다.**
 
@@ -130,7 +130,7 @@ MasterKey
 * **공급망 무의존성 & 엄격한 서버 CORS:** 외부 npm 패키지 **0개**, 난독화·`eval`·원격 코드 로딩 **0%**, 그리고 금고 서버 API도 일반 웹사이트(`https://*`)의 CORS는 `403` 차단하고 오직 확장앱 오리진(`chrome-extension://`, `moz-extension://`)만 허용합니다.
 
 ### 브라우저별 설치 및 사용 방법
-1. [`cf-vault-extension.zip`](https://cfvault.klive.kr/downloads/cf-vault-extension.zip)을 내려받아 압축을 풀거나, 이 저장소를 클론해 `extension/` 폴더를 준비합니다.
+1. [`cf-vault-extension.zip`](https://github.com/klivekr/cf-vault/raw/main/downloads/cf-vault-extension.zip)을 내려받아 압축을 풀거나, 이 저장소를 클론해 `extension/` 폴더를 준비합니다.
 2. 사용 중인 브라우저의 확장 프로그램 관리 창에서 **개발자 모드**를 켠 뒤 **`압축해제된 확장 프로그램을 로드합니다`** 로 `extension/` 폴더를 선택합니다:
    * **Chrome:** `chrome://extensions`
    * **Edge:** `edge://extensions`
@@ -230,6 +230,7 @@ SPEC.ko.md를 읽고 지시된 대로 구축 및 배포까지 완료해 줘.
 │   ├── showcase-*-en.png            # 영문 쇼케이스 배너
 │   └── screenshots/{en,ko}/         # 웹페이지·문서 재활용용 개별 원본 스크린샷 (01~09)
 ├── extension/                       # 무의존성 하이브리드 MV3 Auto-Fill 확장앱 (Chrome·Edge·Brave·웨일·삼성PC·Firefox)
+├── downloads/                       # 바로 압축 해제해 설치할 수 있는 cf-vault-extension.zip 패키징 파일
 ├── .env.sample                      # Cloudflare 환경변수 설정 템플릿 (영문)
 ├── .env.sample.ko                   # Cloudflare 환경변수 설정 템플릿 (한국어)
 ├── .gitignore                       # 민감 파일(.env, .dev.vars 등) 및 빌드 산출물 제외 설정

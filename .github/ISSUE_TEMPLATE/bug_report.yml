@@ -21,7 +21,7 @@ body:
         - "Browser Extension (Auto-Fill 확장앱)"
         - "Web Vault App (웹 금고 UI / 암호화)"
         - "Cloudflare Pages API / D1 Backend (서버·배포)"
-        - "Landing / Docs (cfvault.klive.kr / README)"
+        - "Docs / README"
     validations:
       required: true
 
